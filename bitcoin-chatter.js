@@ -79,6 +79,7 @@ function render(article) {
 }
 async function load() {
   button.disabled = true;
+  button.textContent = 'Fetching the news…';
   status.textContent = 'Finding the latest Bitcoin stories…';
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 15000);
@@ -105,7 +106,7 @@ async function load() {
   } finally {
     clearTimeout(timer);
     button.disabled = false;
+    button.textContent = '↻ Refresh stories';
   }
 }
-button.addEventListener('click', load);
-load();
+button.addEventListener('click', load); // nothing loads until the visitor asks for the news
