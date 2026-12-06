@@ -224,3 +224,7 @@ code{background:#10261a;padding:1px 6px;border-radius:6px}
 @keyframes garden-rain{to{background-position:-22px 35px}}
 @media(max-width:640px){.garden-weather{top:9px;right:8px;transform:scale(.7);transform-origin:top right}}
 @media(prefers-reduced-motion:reduce){.garden-weather .weather-sun,.garden-weather .weather-cloud{transition:none}.weather-rain{animation:none}}
+/* Version badge: top right of every page header */
+header.garden-hero,header.learn-hero{position:relative}
+header .vtag{position:absolute;top:10px;right:12px;margin:0;z-index:1}
+header.garden-hero h1,header.learn-hero h1{padding-right:68px}
