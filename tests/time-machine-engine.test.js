@@ -236,14 +236,14 @@ test('cashAt is validated and defaults to 2x', () => {
 
 // ---------- project hygiene ----------
 const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
-test('version is 1.14.8 everywhere it should be', () => {
-  assert.equal(VERSION, '1.14.8');
-  assert.equal(JSON.parse(read('version.json')).version, '1.14.8');
-  assert.equal(JSON.parse(read('package.json')).version, '1.14.8');
-  assert.equal(JSON.parse(read('bot/package.json')).version, '1.14.8');
-  assert.match(read('time-machine.html'), /id="version">v1\.14\.8</);
-  assert.match(read('README.md'), /Version: \*\*1\.14\.8\*\*/);
-  assert.match(read('index.html'), /id="version">v1\.14\.8</);
+test('version is 1.14.9 everywhere it should be', () => {
+  assert.equal(VERSION, '1.14.9');
+  assert.equal(JSON.parse(read('version.json')).version, '1.14.9');
+  assert.equal(JSON.parse(read('package.json')).version, '1.14.9');
+  assert.equal(JSON.parse(read('bot/package.json')).version, '1.14.9');
+  assert.match(read('time-machine.html'), /id="version">v1\.14\.9</);
+  assert.match(read('README.md'), /Version: \*\*1\.14\.9\*\*/);
+  assert.match(read('index.html'), /id="version">v1\.14\.9</);
 });
 test('the Bitcoin beginner guide is linked once from every public page', () => {
   const pages = ['index.html', 'time-machine.html', 'what-is-bitcoin.html', 'green-garden.html', 'buy-bitcoin.html', 'bitcoin-chatter.html'];

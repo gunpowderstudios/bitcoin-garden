@@ -1,5 +1,12 @@
 // Bitcoin Chatter — read-only, Bitcoin-specific public news. No accounts, secrets or trading.
-const api = 'https://cryptocurrency.cv/api/bitcoin';
+// Several public, key-free news feeds, tried in order; the first that returns Bitcoin headlines wins.
+const unix = n => Number.isFinite(Number(n)) && Number(n) > 0 ? new Date(Number(n) * 1000).toISOString() : '';
+const firstArray = data => Array.isArray(data) ? data : data && typeof data === 'object' ? (Object.values(data).find(Array.isArray) || []) : [];
+const SOURCES = [
+  { name: 'cryptocurrency.cv', url: 'https://cryptocurrency.cv/api/bitcoin', pick: firstArray },
+  { name: 'CryptoCompare', url: 'https://min-api.cryptocompare.com/data/v2/news/?lang=EN&categories=BTC', pick: data => firstArray(data && data.Data).map(a => ({
+      title: a.title, link: a.url, description: a.body, pubDate: unix(a.published_on), source: (a.source_info && a.source_info.name) || a.source })) }
+];
 const grid = document.getElementById('chatter-grid');
 const status = document.getElementById('chatter-status');
 const button = document.getElementById('chatter-refresh');
@@ -72,14 +79,19 @@ async function load() {
   button.disabled = true;
   status.textContent = 'Finding the latest Bitcoin stories…';
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 12000);
+  const timer = setTimeout(() => controller.abort(), 15000);
   try {
-    const response = await fetch(api, { signal: controller.signal, cache: 'no-store', credentials: 'omit' });
-    if (!response.ok) throw new Error('News service unavailable');
-    const data = await response.json();
-    const articles = Array.isArray(data) ? data : Array.isArray(data.articles) ? data.articles : Array.isArray(data.news) ? data.news : [];
-    const latest = uniqueLatest(articles);
-    if (!latest.length) throw new Error('No matching Bitcoin headlines');
+    let latest = [];
+    for (const src of SOURCES) {
+      try {
+        const response = await fetch(src.url, { signal: controller.signal, cache: 'no-store', credentials: 'omit' });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        latest = uniqueLatest(src.pick(await response.json()));
+        if (latest.length) break;
+        console.warn('Bitcoin News: ' + src.name + ' returned no matching Bitcoin headlines');
+      } catch (error) { console.warn('Bitcoin News: ' + src.name + ' failed:', error && error.message || error); }
+    }
+    if (!latest.length) throw new Error('No Bitcoin headlines from any source');
     grid.replaceChildren(...latest.map(render));
     status.textContent = 'Showing ' + latest.length + ' Bitcoin-focused stories · Updated ' + new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
   } catch {
