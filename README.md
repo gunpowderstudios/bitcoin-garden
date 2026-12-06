@@ -29,7 +29,7 @@ Open `index.html` in a browser, or enable **GitHub Pages** (repository **Setting
 ## Code layout
 Plain ES modules, no build step. Pure logic is unit tested (`npm test` in the repository root, Node 22): `time-machine-engine.js` (simulation: `hold`, `cashin`, plus an unused legacy `grow` rule; plant stages and coins), `forecast-engine.js` (percentile forecasts and `cashInForecast`), `price-data.js`, `live-price.js`, `price-ranges.js`. Page code: `garden.js` (Today's Prices), `time-machine.js`, `time-machine-plant.js`, `time-machine-race.js`, `time-machine-sound.js`. Bump the version in `version.json`, `package.json`, `bot/package.json`, `VERSION`, the HTML version tags, every `?v=` import query and the line below together.
 
-Version: **1.14.12** (displayed in the app from `version.json`).
+Version: **1.14.13** (displayed in the app from `version.json`).
 
 ## Sharing
 Share the GitHub Pages link; each visitor runs their own simulation in their own browser.
@@ -50,8 +50,9 @@ Future multi-user requirements: independently authenticated identities, separate
 
 ## Release notes (short)
 - **1.14.3** Tidy-up, no interface changes: removed the retired gardener, the old Grower strategy's hidden settings and the compare toggle from the site; fixed leftover wording; refreshed the browser tests and this README.
+- **1.14.13** Bitcoin News stories are published by the hourly Action to a one-commit `news-data` branch (overwritten each run), so `main` gets no news commits.
 - **1.14.12** Bitcoin News waits for a big "Show me the news" button before loading.
-- **1.14.11** Bitcoin News is now fed by `news.json`, refreshed hourly by a GitHub Action (`.github/workflows/news.yml`, `scripts/fetch-news.mjs`) from public RSS feeds (CoinDesk, Cointelegraph, Bitcoin Magazine, Decrypt); the live feeds remain a fallback. Headline, link and a short summary only.
+- **1.14.11** Bitcoin News is now fed by a news file, refreshed hourly by a GitHub Action (`.github/workflows/news.yml`, `scripts/fetch-news.mjs`) from public RSS feeds (CoinDesk, Cointelegraph, Bitcoin Magazine, Decrypt); the live feeds remain a fallback. Headline, link and a short summary only.
 - **1.14.10** Version badge moved to the top right of every page header.
 - **1.14.9** Bitcoin News tries a second free feed (CryptoCompare) when the first is down.
 - **1.14.8** Added the What is Bitcoin? beginner guide.

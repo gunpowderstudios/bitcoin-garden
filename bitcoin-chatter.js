@@ -3,8 +3,8 @@
 const unix = n => Number.isFinite(Number(n)) && Number(n) > 0 ? new Date(Number(n) * 1000).toISOString() : '';
 const firstArray = data => Array.isArray(data) ? data : data && typeof data === 'object' ? (Object.values(data).find(Array.isArray) || []) : [];
 const SOURCES = [
-  // Refreshed hourly by a GitHub Action from public RSS feeds (see scripts/fetch-news.mjs); same-origin, so no browser blocking.
-  { name: 'news.json', url: './news.json', pick: data => (data && data.articles) || [], stamp: data => data && data.updated },
+  // Refreshed hourly by a GitHub Action from public RSS feeds (scripts/fetch-news.mjs) and published to the single-commit news-data branch, so the main branch stays clean.
+  { name: 'news-data', url: 'https://raw.githubusercontent.com/gunpowderstudios/bitcoin-garden/news-data/news.json', pick: data => (data && data.articles) || [], stamp: data => data && data.updated },
   { name: 'cryptocurrency.cv', url: 'https://cryptocurrency.cv/api/bitcoin', pick: firstArray },
   { name: 'CryptoCompare', url: 'https://min-api.cryptocompare.com/data/v2/news/?lang=EN&categories=BTC', pick: data => firstArray(data && data.Data).map(a => ({
       title: a.title, link: a.url, description: a.body, pubDate: unix(a.published_on), source: (a.source_info && a.source_info.name) || a.source })) }
