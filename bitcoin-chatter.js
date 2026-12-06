@@ -3,6 +3,8 @@
 const unix = n => Number.isFinite(Number(n)) && Number(n) > 0 ? new Date(Number(n) * 1000).toISOString() : '';
 const firstArray = data => Array.isArray(data) ? data : data && typeof data === 'object' ? (Object.values(data).find(Array.isArray) || []) : [];
 const SOURCES = [
+  // Refreshed hourly by a GitHub Action from public RSS feeds (see scripts/fetch-news.mjs); same-origin, so no browser blocking.
+  { name: 'news.json', url: './news.json', pick: data => (data && data.articles) || [], stamp: data => data && data.updated },
   { name: 'cryptocurrency.cv', url: 'https://cryptocurrency.cv/api/bitcoin', pick: firstArray },
   { name: 'CryptoCompare', url: 'https://min-api.cryptocompare.com/data/v2/news/?lang=EN&categories=BTC', pick: data => firstArray(data && data.Data).map(a => ({
       title: a.title, link: a.url, description: a.body, pubDate: unix(a.published_on), source: (a.source_info && a.source_info.name) || a.source })) }
@@ -81,12 +83,15 @@ async function load() {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 15000);
   try {
-    let latest = [];
+    let latest = [], updatedAt = new Date();
     for (const src of SOURCES) {
       try {
         const response = await fetch(src.url, { signal: controller.signal, cache: 'no-store', credentials: 'omit' });
         if (!response.ok) throw new Error('HTTP ' + response.status);
-        latest = uniqueLatest(src.pick(await response.json()));
+        const data = await response.json();
+        latest = uniqueLatest(src.pick(data));
+        const stamp = src.stamp && new Date(src.stamp(data));
+        if (stamp && Number.isFinite(stamp.getTime())) updatedAt = stamp;
         if (latest.length) break;
         console.warn('Bitcoin News: ' + src.name + ' returned no matching Bitcoin headlines');
       } catch (error) { console.warn('Bitcoin News: ' + src.name + ' failed:', error && error.message || error); }
