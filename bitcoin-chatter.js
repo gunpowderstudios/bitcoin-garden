@@ -85,36 +85,38 @@ function render(article) {
   if (article.summary) card.append(element('p', article.summary));
   return card;
 }
-async function load() {
+// Opening the page shows the daily top stories (a file refreshed at about 7am by a GitHub Action). The button asks the live
+// feeds for the very latest instead, and falls back to the daily stories if they are unavailable.
+async function load(live = false) {
   button.disabled = true;
   button.textContent = 'Fetching the news…';
-  status.textContent = 'Finding the latest Bitcoin stories…';
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 15000);
+  const daily = SOURCES[0], feeds = SOURCES.slice(1);
   try {
-    let latest = [], updatedAt = new Date();
-    for (const src of SOURCES) {
+    let latest = [], stamp = null, from = '';
+    for (const src of (live ? [...feeds, daily] : [daily, ...feeds])) {
       try {
         const response = await fetch(src.url, { signal: controller.signal, cache: 'no-store', credentials: 'omit' });
         if (!response.ok) throw new Error('HTTP ' + response.status);
         const data = await response.json();
         latest = uniqueLatest(src.pick(data));
-        const stamp = src.stamp && new Date(src.stamp(data));
-        if (stamp && Number.isFinite(stamp.getTime())) updatedAt = stamp;
-        if (latest.length) break;
+        if (latest.length) { from = src === daily ? 'daily' : 'live'; const d = src.stamp && new Date(src.stamp(data)); stamp = d && Number.isFinite(d.getTime()) ? d : null; break; }
         console.warn('Bitcoin News: ' + src.name + ' returned no matching Bitcoin headlines');
       } catch (error) { console.warn('Bitcoin News: ' + src.name + ' failed:', error && error.message || error); }
     }
     if (!latest.length) throw new Error('No Bitcoin headlines from any source');
     grid.replaceChildren(...latest.map(render));
-    status.textContent = 'Showing ' + latest.length + ' Bitcoin-focused stories · Updated ' + new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
+    const when = (stamp || new Date()).toLocaleString('en-GB', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+    status.textContent = from === 'daily' ? 'Today’s top ' + latest.length + ' Bitcoin stories · Updated ' + when : 'Latest ' + latest.length + ' Bitcoin stories, fetched live at ' + when;
   } catch {
-    status.textContent = 'Live Bitcoin headlines are temporarily unavailable.';
-    if (!grid.querySelector('.chatter-story')) grid.replaceChildren(element('p', 'Please try Refresh Stories, or visit the publisher links below.'));
+    status.textContent = 'Bitcoin headlines are temporarily unavailable.';
+    if (!grid.querySelector('.chatter-story')) grid.replaceChildren(element('p', 'Please try “Get the latest news”, or visit the publisher links below.'));
   } finally {
     clearTimeout(timer);
     button.disabled = false;
-    button.textContent = '↻ Refresh stories';
+    button.textContent = '↻ Get the latest news';
   }
 }
-button.addEventListener('click', load); // nothing loads until the visitor asks for the news
+button.addEventListener('click', () => load(true));
+load(false);

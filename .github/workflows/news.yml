@@ -1,7 +1,7 @@
 name: Refresh Bitcoin News
 on:
   schedule:
-    - cron: '17 * * * *'
+    - cron: '3 7 * * *' # once a day at about 07:00 UTC (07:00 UK in winter, 08:00 in summer)
   workflow_dispatch:
 permissions:
   contents: write
