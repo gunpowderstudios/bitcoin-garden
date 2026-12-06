@@ -7,7 +7,7 @@ const SOURCES = [
   { name: 'news-data', url: 'https://raw.githubusercontent.com/gunpowderstudios/bitcoin-garden/news-data/news.json', pick: data => (data && data.articles) || [], stamp: data => data && data.updated },
   { name: 'cryptocurrency.cv', url: 'https://cryptocurrency.cv/api/bitcoin', pick: firstArray },
   { name: 'CryptoCompare', url: 'https://min-api.cryptocompare.com/data/v2/news/?lang=EN&categories=BTC', pick: data => firstArray(data && data.Data).map(a => ({
-      title: a.title, link: a.url, description: a.body, pubDate: unix(a.published_on), source: (a.source_info && a.source_info.name) || a.source })) }
+      title: a.title, link: a.url, description: a.body, pubDate: unix(a.published_on), source: (a.source_info && a.source_info.name) || a.source, image: a.imageurl })) }
 ];
 const grid = document.getElementById('chatter-grid');
 const status = document.getElementById('chatter-status');
@@ -52,7 +52,7 @@ function normalized(article) {
   const url = safeUrl(article.link || article.url);
   if (!url || !title || !bitcoinFocused(article)) return null;
   return { title, url, date: publishedAt(article), source: String(article.source || article.sourceName || new URL(url).hostname),
-    summary: cleanText(article.description || article.summary).slice(0, 210) };
+    summary: cleanText(article.description || article.summary).slice(0, 210), image: safeUrl(article.image || article.imageUrl || article.imageurl || article.thumbnail) };
 }
 function uniqueLatest(items) {
   const seen = new Set();
@@ -65,6 +65,14 @@ function uniqueLatest(items) {
 }
 function render(article) {
   const card = element('article', '', 'chatter-story');
+  if (article.image) { // featured image, linked to the story; quietly removed if it can't load
+    const pic = element('a', '', 'chatter-pic');
+    pic.href = article.url; pic.target = '_blank'; pic.rel = 'noopener noreferrer'; pic.tabIndex = -1; pic.setAttribute('aria-hidden', 'true');
+    const img = document.createElement('img');
+    img.src = article.image; img.alt = ''; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
+    img.addEventListener('error', () => pic.remove());
+    pic.append(img); card.append(pic);
+  }
   const heading = element('h3');
   const link = element('a', article.title);
   link.href = article.url;

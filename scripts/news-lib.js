@@ -10,12 +10,20 @@ const decode = s => String(s || '')
   .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&amp;/g, '&');
 const strip = s => decode(s).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 const tag = (block, name) => { const m = block.match(new RegExp('<' + name + '\\b[^>]*>([\\s\\S]*?)</' + name + '>', 'i')); return m ? m[1] : ''; };
+// The article's featured image, from the usual RSS places (media tags, enclosure, or the first <img> in the body). https only.
+function imageOf(block) {
+  const tries = [/<media:content\b[^>]*\burl=["']([^"']+)["']/i, /<media:thumbnail\b[^>]*\burl=["']([^"']+)["']/i,
+    /<enclosure\b[^>]*\burl=["']([^"']+)["'][^>]*type=["']image\//i, /<enclosure\b[^>]*type=["']image\/[^"']*["'][^>]*\burl=["']([^"']+)["']/i];
+  for (const re of tries) { const m = block.match(re); if (m) return decode(m[1]).trim(); }
+  const m = decode(block).match(/<img\b[^>]*\bsrc=["']([^"']+)["']/i);
+  return m ? m[1].trim() : '';
+}
 export function parseRss(xml, source) {
   const items = String(xml || '').match(/<item\b[\s\S]*?<\/item>/gi) || [];
   return items.map(block => {
     const date = new Date(strip(tag(block, 'pubDate')) || strip(tag(block, 'dc:date')));
     return { title: strip(tag(block, 'title')), link: strip(tag(block, 'link')), description: strip(tag(block, 'description')).slice(0, 220),
-      pubDate: Number.isFinite(date.getTime()) ? date.toISOString() : '', source };
+      pubDate: Number.isFinite(date.getTime()) ? date.toISOString() : '', source, image: /^https:\/\//.test(imageOf(block)) ? imageOf(block) : '' };
   }).filter(a => a.title && /^https:\/\//.test(a.link));
 }
 export function isBitcoinStory(a) {
