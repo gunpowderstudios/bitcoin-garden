@@ -1,14 +1,14 @@
-import {initCurrency,money,moneyShort,toGBP,currency,symbol} from './currency.js?v=1.14.25-c1';
-// Bitcoin Garden Time Machine — page controller (v1.14.25). Simulation only: no accounts, keys or trading.
+import {initCurrency,money,moneyShort,toGBP,currency,symbol} from './currency.js?v=1.14.26-c1';
+// Bitcoin Garden Time Machine — page controller (v1.14.26). Simulation only: no accounts, keys or trading.
 import {
   VERSION, DEFAULTS, parseCSV, describeData, validateSettings, selectRange, simulate, plantFor, STAGES,
   addDays, addYears, dayNumber, signedPct
-} from './time-machine-engine.js?v=1.14.25';
-import { createPlant } from './time-machine-plant.js?v=1.14.25-fruit-2';
-import { createSound } from './time-machine-sound.js?v=1.14.25';
-import { loadHistory } from './price-data.js?v=1.14.25';
-import { createRace } from './time-machine-race.js?v=1.14.25-fruit-2';
-import { forecast, describe as describeForecast, futureFrames, cashInForecast, SINCE_CHOICES } from './forecast-engine.js?v=1.14.25';
+} from './time-machine-engine.js?v=1.14.26';
+import { createPlant } from './time-machine-plant.js?v=1.14.26-fruit-2';
+import { createSound } from './time-machine-sound.js?v=1.14.26';
+import { loadHistory } from './price-data.js?v=1.14.26';
+import { createRace } from './time-machine-race.js?v=1.14.26-fruit-2';
+import { forecast, describe as describeForecast, futureFrames, cashInForecast, SINCE_CHOICES } from './forecast-engine.js?v=1.14.26';
 
 const $ = id => document.getElementById(id);
 await initCurrency();
