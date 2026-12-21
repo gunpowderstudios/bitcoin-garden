@@ -29,7 +29,7 @@ Open `index.html` in a browser, or enable **GitHub Pages** (repository **Setting
 ## Code layout
 Plain ES modules, no build step. Pure logic is unit tested (`npm test` in the repository root, Node 22): `time-machine-engine.js` (simulation: `hold`, `cashin`, plus an unused legacy `grow` rule; plant stages and coins), `forecast-engine.js` (percentile forecasts and `cashInForecast`), `price-data.js`, `live-price.js`, `price-ranges.js`. Page code: `garden.js` (Today's Prices), `time-machine.js`, `time-machine-plant.js`, `time-machine-race.js`, `time-machine-sound.js`. Bump the version in `version.json`, `package.json`, `bot/package.json`, `VERSION`, the HTML version tags, every `?v=` import query and the line below together.
 
-Version: **1.14.20** (displayed in the app from `version.json`).
+Version: **1.14.21** (displayed in the app from `version.json`).
 
 ## Sharing
 Share the GitHub Pages link; each visitor runs their own simulation in their own browser.
@@ -50,6 +50,7 @@ Future multi-user requirements: independently authenticated identities, separate
 
 ## Release notes (short)
 - **1.14.3** Tidy-up, no interface changes: removed the retired gardener, the old Grower strategy's hidden settings and the compare toggle from the site; fixed leftover wording; refreshed the browser tests and this README.
+- **1.14.21** Home page description and sharing text now lead with "A Bitcoin predictor based on real historical data".
 - **1.14.20** Simpler explanations for beginners: a village-notebook analogy ("The Bitcoin Kindergarten"), everyday-words notes on each step, a Big words glossary, common questions, a Stay scam-safe checklist, and bigger-text and read-aloud buttons on the guide pages.
 - **1.14.19** The display currency is picked automatically from the visitor's browser (time zone, then language region): GBP, USD, EUR, CAD or AUD. A saved choice in the selector always wins. Wording now says "your currency".
 - **1.14.18** The Gunpowder Studios footer link goes to the Apps page on every page (What is Bitcoin? gets the footer too).
