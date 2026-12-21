@@ -1,12 +1,12 @@
 # 🌱 The Bitcoin Garden
 
-A friendly, **simulation-only** look at Bitcoin in pounds. Nothing here trades, holds or touches real money, and there are no accounts, keys or sign-ins.
+A friendly, **simulation-only** look at Bitcoin, with prices shown in your own currency (GBP, USD, EUR, CAD or AUD). Nothing here trades, holds or touches real money, and there are no accounts, keys or sign-ins.
 
 ## Try it
 Open `index.html` in a browser, or enable **GitHub Pages** (repository **Settings → Pages → Deploy from a branch → main / root**). The site is at `https://gunpowderstudios.github.io/bitcoin-garden/`.
 
 ## What's on the site
-**Today's Prices** (`index.html`): the live Bitcoin price in pounds (public, key-free tickers: Kraken, then CoinGecko, refreshed about every 30 seconds while the tab is visible; if neither responds the newest daily close is shown and labelled), a chart with 1H / 24H / 1W / 1M / 1Y / All tabs, and a history-based "weather forecast" of where an amount might end up.
+**Today's Prices** (`index.html`): the live Bitcoin price (shown in pounds by default, or in your own currency: it is picked from your browser's time zone and language, nothing is sent anywhere, and the selector overrides it) (public, key-free tickers: Kraken, then CoinGecko, refreshed about every 30 seconds while the tab is visible; if neither responds the newest daily close is shown and labelled), a chart with 1H / 24H / 1W / 1M / 1Y / All tabs, and a history-based "weather forecast" of where an amount might end up.
 
 **What is Bitcoin?** (`what-is-bitcoin.html`): a beginner-friendly guide to Bitcoin's origins, how the network prevents double-spending, and a few stories from its early years.
 
@@ -29,7 +29,7 @@ Open `index.html` in a browser, or enable **GitHub Pages** (repository **Setting
 ## Code layout
 Plain ES modules, no build step. Pure logic is unit tested (`npm test` in the repository root, Node 22): `time-machine-engine.js` (simulation: `hold`, `cashin`, plus an unused legacy `grow` rule; plant stages and coins), `forecast-engine.js` (percentile forecasts and `cashInForecast`), `price-data.js`, `live-price.js`, `price-ranges.js`. Page code: `garden.js` (Today's Prices), `time-machine.js`, `time-machine-plant.js`, `time-machine-race.js`, `time-machine-sound.js`. Bump the version in `version.json`, `package.json`, `bot/package.json`, `VERSION`, the HTML version tags, every `?v=` import query and the line below together.
 
-Version: **1.14.18** (displayed in the app from `version.json`).
+Version: **1.14.19** (displayed in the app from `version.json`).
 
 ## Sharing
 Share the GitHub Pages link; each visitor runs their own simulation in their own browser.
@@ -50,6 +50,7 @@ Future multi-user requirements: independently authenticated identities, separate
 
 ## Release notes (short)
 - **1.14.3** Tidy-up, no interface changes: removed the retired gardener, the old Grower strategy's hidden settings and the compare toggle from the site; fixed leftover wording; refreshed the browser tests and this README.
+- **1.14.19** The display currency is picked automatically from the visitor's browser (time zone, then language region): GBP, USD, EUR, CAD or AUD. A saved choice in the selector always wins. Wording now says "your currency".
 - **1.14.18** The Gunpowder Studios footer link goes to the Apps page on every page (What is Bitcoin? gets the footer too).
 - **1.14.17** Bigger 1200×630 sharing image and a calmer home page title.
 - **1.14.16** SEO for bitcoingarden.co.uk: canonical links, Open Graph and Twitter tags, structured data, `sitemap.xml` and `robots.txt`.
