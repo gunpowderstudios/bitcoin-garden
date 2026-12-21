@@ -21,11 +21,11 @@
 <meta name="twitter:description" content="A plain-English guide to Bitcoin: where it came from, how it stops the same money being spent twice, and the story of two pizzas for 10,000 BTC.">
 <meta name="twitter:image" content="https://bitcoingarden.co.uk/share-image.png">
 <meta name="theme-color" content="#0c1d14">
-<link rel="icon" type="image/png" href="./the_bitcoin_garden_app_icon.png?v=1.14.19">
-<link rel="apple-touch-icon" href="./the_bitcoin_garden_app_icon.png?v=1.14.19">
+<link rel="icon" type="image/png" href="./the_bitcoin_garden_app_icon.png?v=1.14.20">
+<link rel="apple-touch-icon" href="./the_bitcoin_garden_app_icon.png?v=1.14.20">
 <link rel="manifest" href="./site.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Bitcoin Garden">
-<link rel="stylesheet" href="./time-machine.css?v=1.14.19-wide">
+<link rel="stylesheet" href="./time-machine.css?v=1.14.20-wide">
 <style>
 .learn-hero{display:grid;grid-template-columns:clamp(76px,24vw,192px) minmax(0,1fr);gap:clamp(12px,3vw,28px);align-items:center}
 .learn-hero a{display:block;line-height:0;border-radius:12px}
@@ -54,18 +54,23 @@
 .learn-number{font-size:clamp(22px,4vw,34px);line-height:1.2}
 .learn-source{font-size:.875rem}
 .learn-page footer{color:var(--mute);text-align:center;margin-top:24px;font-size:.875rem}
+.rt-bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.rt-bar button{min-height:44px;min-width:48px;padding:8px 16px;font:inherit;font-weight:700;color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:24px;cursor:pointer}.rt-bar button:disabled{opacity:.45;cursor:default}.rt-bar button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.village p{font-size:1.06em}.village-jump{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}.village-jump a{display:inline-block;min-height:44px;padding:10px 16px;border:1px solid #497c58;border-radius:24px;background:#142b1e;text-decoration:none}
+.learn-easy{margin-top:10px;padding:10px 12px;border-left:4px solid var(--gold);background:#1b3524;border-radius:6px}
+.learn-faq details{border-top:1px solid #497c58;padding:0}.learn-faq details:last-of-type{border-bottom:1px solid #497c58}.learn-faq summary{cursor:pointer;padding:14px 4px;font-weight:700;color:#fff2b0;list-style-position:inside}.learn-faq details p{margin:0 4px 14px;max-inline-size:75ch}
+.scam-safe{border:2px solid #f4c84a;background:#2a2410}.scam-safe ul{margin:10px 0 0;padding-left:1.2em}.scam-safe li{margin:9px 0;line-height:1.6}
 @media(max-width:640px){.learn-grid,.learn-steps{grid-template-columns:1fr}}
 @media(max-width:380px){.learn-history li{grid-template-columns:1fr;gap:3px}}
 </style>
 </head>
 <body>
-<a class="skip" href="#in-plain-english">Skip to the guide</a>
+<a class="skip" href="#sixty-seconds">Skip to the guide</a>
 <main class="learn-page">
 <header class="learn-hero">
   <a href="./" aria-label="Return to Bitcoin Garden home"><img src="./the_bitcoin_garden_app_icon.png?v=transparent-2" alt="" width="142" height="142"></a>
   <div>
     <p class="learn-kicker">The Bitcoin Garden · Beginner’s guide</p>
-    <h1 class="learn-title">What is Bitcoin? <span class="vtag">v1.14.19</span></h1>
+    <h1 class="learn-title">What is Bitcoin? <span class="vtag">v1.14.20</span></h1>
     <p>Digital money, a mysterious inventor and two very famous pizzas.</p>
   </div>
 </header>
@@ -77,8 +82,23 @@
   <a href="./buy-bitcoin.html">🔐 Buying &amp; Taxes</a>
   <a href="./bitcoin-chatter.html">🗞️ Bitcoin News</a>
 </nav>
+<section class="card village" aria-labelledby="sixty-seconds">
+  <h2 id="sixty-seconds" tabindex="-1">🧸 The Bitcoin Kindergarten</h2>
+  <p class="learn-kicker">Bitcoin in 60 seconds, explained as if you were five</p>
+  <p>Imagine a small village where nobody trusts a bank, so everyone does the sums together.</p>
+  <p>Every villager keeps the <strong>same notebook</strong>. When Ann pays Bob one coin, she shouts it out, and every villager writes “Ann paid Bob one coin” in their own copy. If Ann tries to pay the same coin to someone else, the villagers look in their notebooks, see it is already spent, and say no.</p>
+  <p>There is no banker. <strong>The whole village is the banker.</strong> Because everyone holds the same notebook, one cheat cannot rub out a line in every copy at once.</p>
+  <p><strong>That is Bitcoin.</strong> The “village” is thousands of computers around the world. The “notebook” is a shared list of every payment ever made. And a “coin” is just a line in that list saying who owns what. There is nothing to post, print or lock in a vault.</p>
+  <div class="learn-grid">
+    <article class="learn-tile"><h3>📒 The notebook</h3><p>Its proper name is the “blockchain”: one long shared list of payments, written page by page.</p></article>
+    <article class="learn-tile"><h3>🏘️ The villagers</h3><p>Computers all over the world, each keeping and checking its own copy. They are called “nodes”.</p></article>
+    <article class="learn-tile"><h3>🔑 Your key</h3><p>A secret password only you hold. It proves a coin is yours, like your signature on a cheque.</p></article>
+    <article class="learn-tile"><h3>⛏️ The miners</h3><p>Villagers who race to write the next page. The winner earns a few brand-new coins for the effort.</p></article>
+  </div>
+  <p class="village-jump" role="navigation" aria-label="Jump to"><a href="#big-words">Big words, small meanings</a><a href="#shy-questions">Questions people are too shy to ask</a><a href="#scam-safe">Stay scam-safe</a></p>
+</section>
 <section class="card" aria-labelledby="in-plain-english">
-  <h2 id="in-plain-english" tabindex="-1">Bitcoin in plain English</h2>
+  <h2 id="in-plain-english" tabindex="-1">The same thing in grown-up words</h2>
   <p><strong>Bitcoin is digital money you can send over the internet without a bank having to approve the payment.</strong> Bitcoin is the name of the network, and bitcoin (BTC) is the money that moves on it. Instead of one company keeping the accounts, computers around the world can keep and check their own copies of a shared public record.</p>
   <p><strong>Why do people call it “digital gold”?</strong> Gold is scarce in nature. Bitcoin is scarce by design: <a href="https://bitcoin.org/en/faq#how-are-bitcoins-created">its rules cap the total at 21 million BTC</a>. That’s the most that can ever be created, not how many are in circulation today. The nickname is about scarcity, not a promise that Bitcoin will hold its value.</p>
 </section>
@@ -86,15 +106,53 @@
   <h2 id="clever-bit">The clever bit: you can’t spend the same bitcoin twice</h2>
   <p>You can copy a photo and send it to two people. That’s great for photos, but disastrous for money. Banks solve this by keeping the official record of who paid whom. Bitcoin’s trick is getting a network of strangers to agree on a payment history without one official bookkeeper.</p>
   <ol class="learn-steps" role="list">
-    <li class="learn-tile"><h3>You sign</h3><p>Your wallet uses a private key to sign a payment and prove you’re allowed to spend those funds, without revealing the key itself.</p></li>
-    <li class="learn-tile"><h3>Miners do the work</h3><p>Miners compete to add a batch of payments, called a block. Finding a valid answer takes computing power and electricity. Checking it is quick. That’s called proof of work.</p></li>
-    <li class="learn-tile"><h3>The network checks</h3><p>Computers called nodes independently check the rules. Each block links to the previous one, so rewriting old payments means redoing the work and catching up with the rest of the network.</p></li>
+    <li class="learn-tile"><h3>You sign</h3><p>Your wallet uses a private key to sign a payment and prove you’re allowed to spend those funds, without revealing the key itself.</p><p class="learn-easy">🏘️ <strong>In the village:</strong> like signing a cheque with a signature nobody else can copy. Only you hold the pen.</p></li>
+    <li class="learn-tile"><h3>Miners do the work</h3><p>Miners compete to add a batch of payments, called a block. Finding a valid answer takes computing power and electricity. Checking it is quick. That’s called proof of work.</p><p class="learn-easy">🏘️ <strong>In the village:</strong> a puzzle race. The first villager to solve it writes the next page and wins a few new coins. The puzzle is hard to solve but easy to check, which keeps everyone honest.</p></li>
+    <li class="learn-tile"><h3>The network checks</h3><p>Computers called nodes independently check the rules. Each block links to the previous one, so rewriting old payments means redoing the work and catching up with the rest of the network.</p><p class="learn-easy">🏘️ <strong>In the village:</strong> every villager checks the new page against their own notebook. Each page refers back to the one before, so changing an old page would mean redoing every page since, faster than the whole village.</p></li>
   </ol>
   <details class="learn-try">
     <summary>What if I try to pay a baker and a bookshop with the same bitcoin?</summary>
     <p>Only one of those payments can be recorded in the same valid history. Once the baker’s payment is in that history, the nodes reject a later attempt to spend the same funds at the bookshop. That’s what people mean by <strong>double-spending</strong>.</p>
   </details>
   <p class="learn-source"><a href="https://bitcoin.org/en/how-it-works">More on how Bitcoin works</a> · <a href="./green-garden.html">Why mining uses electricity</a></p>
+</section>
+<section class="card learn-faq" aria-labelledby="shy-questions">
+  <h2 id="shy-questions" tabindex="-1">Questions people are too shy to ask</h2>
+  <details><summary>Do I have to buy a whole bitcoin?</summary><p>No. One bitcoin is split into 100 million tiny pieces, so you can own a slice for any amount. £10 buys a small slice, like buying a slice of cake instead of the whole cake.</p></details>
+  <details><summary>Is it real money?</summary><p>People really do buy, sell and pay with it. But no government or bank stands behind it. Its value is simply what other people are willing to pay for it on the day, a bit like a rare stamp.</p></details>
+  <details><summary>Why does the price go up and down so much?</summary><p>Think of a market stall. The price depends on how many people want to buy today and how many want to sell. A pound is kept steady by a central bank. Nothing is keeping bitcoin steady, so it can swing like a rollercoaster.</p></details>
+  <details><summary>Can it be hacked?</summary><p>In well over ten years, nobody has managed to rewrite the notebook, because they would have to fool the whole village at once. The weak spot is people: tricked into giving away their secret password, or keeping coins on a website that gets robbed. Look after your password and you remove most of the danger.</p></details>
+  <details><summary>What if I forget my password or lose my key?</summary><p>There is no helpline that can reset it, because there is no boss. The coins would still be in the notebook, but nobody could reach them, like losing the only key to a safe. That is why people write their secret recovery words on paper and keep them somewhere very safe.</p></details>
+  <details><summary>Who is in charge?</summary><p>Nobody, and that is the whole idea. It is also why there is no complaints desk if something goes wrong.</p></details>
+  <details><summary>Is it legal?</summary><p>In the UK, yes, owning bitcoin is legal. You may owe tax when you sell it or spend it. Our <a href="./buy-bitcoin.html">Buying &amp; Taxes</a> page explains.</p></details>
+  <details><summary>Is it a good idea for me?</summary><p>That is a personal choice, and this site cannot advise you. Two sensible rules: only ever use money you could afford to lose, and ignore anyone who rushes you.</p></details>
+</section>
+<section class="card learn-faq" aria-labelledby="big-words">
+  <h2 id="big-words" tabindex="-1">Big words, small meanings</h2>
+  <details><summary>Bitcoin or bitcoin?</summary><p>With a capital B it means the whole system. With a small b it means the coins themselves. The short version, BTC, means the coins too.</p></details>
+  <details><summary>Wallet</summary><p>An app that holds your keys, like a keyring. The coins are not inside it. It simply lets you prove that they are yours.</p></details>
+  <details><summary>Private key and recovery words</summary><p>Your secret password. Whoever has it can spend your coins. Never tell it to anyone and never type it into a website. Write the recovery words on paper and keep them somewhere safe.</p></details>
+  <details><summary>Address</summary><p>Like your bank account number: safe to give out so people can pay you. It cannot be used to take money out.</p></details>
+  <details><summary>Blockchain and block</summary><p>The shared notebook is the blockchain. One page of it is a block. Each page is joined to the one before, like pages in a bound book.</p></details>
+  <details><summary>Miner</summary><p>A computer that races to solve a puzzle so it can write the next page of the notebook. The prize is a few new coins. It uses a lot of electricity, which is why mining is often in the news.</p></details>
+  <details><summary>Node</summary><p>One of the villagers: a computer that keeps its own copy of the notebook and checks that everyone follows the rules.</p></details>
+  <details><summary>Exchange</summary><p>A website or app where you swap pounds for bitcoin, a bit like the currency desk at the airport. It usually charges a small fee.</p></details>
+  <details><summary>Halving</summary><p>About every four years, the prize for writing a page is cut in half. It means new coins appear more and more slowly.</p></details>
+  <details><summary>Volatile</summary><p>Jumping up and down a lot. Bitcoin is volatile, like a rollercoaster, so the amount it is worth can change quickly.</p></details>
+  <details><summary>Sats</summary><p>Short for satoshis, the tiny pieces of a bitcoin. 100 million sats make one bitcoin, like pennies in a pound.</p></details>
+</section>
+<section class="card scam-safe" aria-labelledby="scam-safe">
+  <h2 id="scam-safe" tabindex="-1">🛡️ Stay scam-safe</h2>
+  <p>Bitcoin itself is not a scam, but scammers love it because payments cannot be taken back. A few simple rules keep you safe:</p>
+  <ul>
+    <li><strong>Nobody genuine contacts you out of the blue about Bitcoin.</strong> Not by phone, text, email or social media. If they rang you, put the phone down.</li>
+    <li><strong>Never share your recovery words or password.</strong> Not with “support”, not with a friend, not with your bank, and not with anyone helping you “fix a problem”.</li>
+    <li><strong>Be wary of promises.</strong> “Guaranteed profit”, “double your money” and “limited time” are the oldest tricks there are.</li>
+    <li><strong>Be careful with new online friends.</strong> If someone you have only met online starts talking about Bitcoin investing, it is almost certainly a romance or investment scam, however kind they seem.</li>
+    <li><strong>Avoid Bitcoin cash machines.</strong> The UK’s financial regulator, the FCA, says none are registered in the UK, so any you see are operating illegally. Never use one because someone told you to.</li>
+    <li><strong>Never rush.</strong> Real opportunities do not disappear in an hour. Stop, and talk it over with someone you trust.</li>
+  </ul>
+  <p>If you think you have been caught out, tell your bank straight away and report it to the police. The sooner the better, and there is no shame in it.</p>
 </section>
 <section class="card" aria-labelledby="early-days">
   <h2 id="early-days">How it started</h2>
@@ -109,8 +167,8 @@
   <div class="learn-grid">
     <article class="learn-tile"><h3>🍕 Two pizzas for 10,000 BTC</h3><p>On 22 May 2010, programmer Laszlo Hanyecz reported that he’d traded 10,000 BTC for two pizzas. A forum member took the bitcoin and arranged the delivery. Bitcoin fans mark 22 May as Bitcoin Pizza Day. <a href="https://bitcointalk.org/index.php?topic=137.0">Read the original pizza thread</a>.</p></article>
     <article class="learn-tile"><h3>☕ An ATM in a coffee shop</h3><p>In 2013, a Vancouver coffee shop became home to a Bitcoin ATM. It let customers exchange cash for bitcoin or sell bitcoin for cash. It wasn’t a bank branch. It was Waves Coffee. <a href="https://www.wired.com/2013/10/bitcoin-atm-gallery/">See the machine</a>.</p></article>
-    <article class="learn-tile"><h3><span class="learn-number">100 million</span> sats</h3><p>One bitcoin is made up of 100 million satoshis, or “sats”, named after Bitcoin’s creator. Think pounds and pennies, but with much smaller fractions.</p></article>
-    <article class="learn-tile"><h3><span class="learn-number">21 million</span> BTC</h3><p>That’s the supply limit under Bitcoin’s rules. The number of new bitcoins awarded for adding a block halves roughly every four years, an event known as the “halving”. <a href="https://bitcoin.org/en/faq#how-are-bitcoins-created">Read about the supply rules</a>.</p></article>
+    <article class="learn-tile"><h3><span class="learn-number">100 million</span> sats</h3><p>One bitcoin is made up of 100 million satoshis, or “sats”, named after Bitcoin’s creator. Think pounds and pennies, but with much smaller fractions.</p><p class="learn-easy">🍰 Like cutting one cake into 100 million crumbs, so you can own a tiny slice instead of the whole cake.</p></article>
+    <article class="learn-tile"><h3><span class="learn-number">21 million</span> BTC</h3><p>That’s the supply limit under Bitcoin’s rules. The number of new bitcoins awarded for adding a block halves roughly every four years, an event known as the “halving”. <a href="https://bitcoin.org/en/faq#how-are-bitcoins-created">Read about the supply rules</a>.</p><p class="learn-easy">🍰 Like a cake cut into exactly 21 million slices. Nobody can ever bake more.</p></article>
   </div>
 </section>
 <section class="card" aria-labelledby="trade-offs">
@@ -121,5 +179,6 @@
 <footer>The Bitcoin Garden is a simulation. No real money moves here.</footer>
 </main>
 <footer class="sitefoot">The Bitcoin Garden © <a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener noreferrer">Gunpowder Studios</a> 2026</footer>
+<script src="./reading-tools.js?v=1.14.20"></script>
 </body>
 </html>
