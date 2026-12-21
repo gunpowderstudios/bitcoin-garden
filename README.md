@@ -29,7 +29,7 @@ Open `index.html` in a browser, or enable **GitHub Pages** (repository **Setting
 ## Code layout
 Plain ES modules, no build step. Pure logic is unit tested (`npm test` in the repository root, Node 22): `time-machine-engine.js` (simulation: `hold`, `cashin`, plus an unused legacy `grow` rule; plant stages and coins), `forecast-engine.js` (percentile forecasts and `cashInForecast`), `price-data.js`, `live-price.js`, `price-ranges.js`. Page code: `garden.js` (Today's Prices), `time-machine.js`, `time-machine-plant.js`, `time-machine-race.js`, `time-machine-sound.js`. Bump the version in `version.json`, `package.json`, `bot/package.json`, `VERSION`, the HTML version tags, every `?v=` import query and the line below together.
 
-Version: **1.14.24** (displayed in the app from `version.json`).
+Version: **1.14.25** (displayed in the app from `version.json`).
 
 ## Sharing
 Share the GitHub Pages link; each visitor runs their own simulation in their own browser.
@@ -50,6 +50,7 @@ Future multi-user requirements: independently authenticated identities, separate
 
 ## Release notes (short)
 - **1.14.3** Tidy-up, no interface changes: removed the retired gardener, the old Grower strategy's hidden settings and the compare toggle from the site; fixed leftover wording; refreshed the browser tests and this README.
+- **1.14.25** "Will someone steal my Bitcoin?": eight plain steps on Buying & Taxes and a question in the beginner guide.
 - **1.14.24** The AI myth now covers hacking too.
 - **1.14.23** Myths and facts: added "Clever AI will destroy Bitcoin".
 - **1.14.22** A "Myths and facts" section in the beginner guide.
