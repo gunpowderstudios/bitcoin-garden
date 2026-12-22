@@ -49,7 +49,7 @@ if (main) {
     say.textContent = IDLE; say_('');
   };
   const startWorker = () => {
-    worker = new Worker('./reading-voice-worker.js?v=1.14.29');
+    worker = new Worker('./reading-voice-worker.js?v=1.14.30');
     worker.onmessage = (ev) => {
       const m = ev.data;
       if (m.type === 'stage') say_(m.stage === 'library' ? 'Fetching the voice engine…' : m.stage === 'model' ? 'Downloading the voice, one time only…' : 'Preparing the voice…');
