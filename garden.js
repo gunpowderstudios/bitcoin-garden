@@ -1,10 +1,10 @@
-import {initCurrency,money,moneyShort,toGBP,currency,symbol} from './currency.js?v=1.14.28-c1';
+import {initCurrency,money,moneyShort,toGBP,currency,symbol} from './currency.js?v=1.14.29-c1';
 // The Bitcoin Garden — Today's Prices page controller. Simulation only; read-only public price data.
-import { VERSION, signedPct, addDays, dayNumber, describeData } from './time-machine-engine.js?v=1.14.28';
-import { loadHistory } from './price-data.js?v=1.14.28';
-import { fetchLive, fetchSeries } from './live-price.js?v=1.14.28';
-import { RANGES, RANGE_ORDER, historySeries, changeOver, trimToWindow, downsample, axisLabel, tooltipLabel } from './price-ranges.js?v=1.14.28';
-import { forecast, describe, changeSince, SINCE_CHOICES } from './forecast-engine.js?v=1.14.28';
+import { VERSION, signedPct, addDays, dayNumber, describeData } from './time-machine-engine.js?v=1.14.29';
+import { loadHistory } from './price-data.js?v=1.14.29';
+import { fetchLive, fetchSeries } from './live-price.js?v=1.14.29';
+import { RANGES, RANGE_ORDER, historySeries, changeOver, trimToWindow, downsample, axisLabel, tooltipLabel } from './price-ranges.js?v=1.14.29';
+import { forecast, describe, changeSince, SINCE_CHOICES } from './forecast-engine.js?v=1.14.29';
 
 const $ = id => document.getElementById(id);
 await initCurrency();
