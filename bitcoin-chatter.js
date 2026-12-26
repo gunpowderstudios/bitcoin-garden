@@ -30,6 +30,12 @@ function cleanText(value) {
   div.innerHTML = String(value || '').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
   return (div.textContent || '').replace(/\s+/g, ' ').trim();
 }
+function excerpt(text, limit = 210) {
+  if (text.length <= limit) return text;
+  const prefix = text.slice(0, limit - 1);
+  const boundary = prefix.lastIndexOf(' ');
+  return (boundary > 0 ? prefix.slice(0, boundary) : prefix).trimEnd() + '…';
+}
 function publishedAt(article) {
   const date = new Date(article.pubDate || article.publishedAt || article.published || article.date || 0);
   return Number.isFinite(date.getTime()) && date.getFullYear() > 2010 ? date.getTime() : 0;
@@ -52,7 +58,7 @@ function normalized(article) {
   const url = safeUrl(article.link || article.url);
   if (!url || !title || !bitcoinFocused(article)) return null;
   return { title, url, date: publishedAt(article), source: String(article.source || article.sourceName || new URL(url).hostname),
-    summary: cleanText(article.description || article.summary).slice(0, 210), image: safeUrl(article.image || article.imageUrl || article.imageurl || article.thumbnail) };
+    summary: excerpt(cleanText(article.description || article.summary)), image: safeUrl(article.image || article.imageUrl || article.imageurl || article.thumbnail) };
 }
 function uniqueLatest(items) {
   const seen = new Set();

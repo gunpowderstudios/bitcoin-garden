@@ -18,11 +18,17 @@ function imageOf(block) {
   const m = decode(block).match(/<img\b[^>]*\bsrc=["']([^"']+)["']/i);
   return m ? m[1].trim() : '';
 }
+function excerpt(text, limit = 220) {
+  if (text.length <= limit) return text;
+  const prefix = text.slice(0, limit - 1);
+  const boundary = prefix.lastIndexOf(' ');
+  return (boundary > 0 ? prefix.slice(0, boundary) : prefix).trimEnd() + '…';
+}
 export function parseRss(xml, source) {
   const items = String(xml || '').match(/<item\b[\s\S]*?<\/item>/gi) || [];
   return items.map(block => {
     const date = new Date(strip(tag(block, 'pubDate')) || strip(tag(block, 'dc:date')));
-    return { title: strip(tag(block, 'title')), link: strip(tag(block, 'link')), description: strip(tag(block, 'description')).slice(0, 220),
+    return { title: strip(tag(block, 'title')), link: strip(tag(block, 'link')), description: excerpt(strip(tag(block, 'description'))),
       pubDate: Number.isFinite(date.getTime()) ? date.toISOString() : '', source, image: /^https:\/\//.test(imageOf(block)) ? imageOf(block) : '' };
   }).filter(a => a.title && /^https:\/\//.test(a.link));
 }

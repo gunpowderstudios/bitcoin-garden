@@ -236,14 +236,14 @@ test('cashAt is validated and defaults to 2x', () => {
 
 // ---------- project hygiene ----------
 const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
-test('version is 1.14.34 everywhere it should be', () => {
-  assert.equal(VERSION, '1.14.34');
-  assert.equal(JSON.parse(read('version.json')).version, '1.14.34');
-  assert.equal(JSON.parse(read('package.json')).version, '1.14.34');
-  assert.equal(JSON.parse(read('bot/package.json')).version, '1.14.34');
-  assert.match(read('time-machine.html'), /id="version">v1\.14\.34</);
-  assert.match(read('README.md'), /Version: \*\*1\.14\.34\*\*/);
-  assert.match(read('index.html'), /id="version">v1\.14\.34</);
+test('version is 1.14.35 everywhere it should be', () => {
+  assert.equal(VERSION, '1.14.35');
+  assert.equal(JSON.parse(read('version.json')).version, '1.14.35');
+  assert.equal(JSON.parse(read('package.json')).version, '1.14.35');
+  assert.equal(JSON.parse(read('bot/package.json')).version, '1.14.35');
+  assert.match(read('time-machine.html'), /id="version">v1\.14\.35</);
+  assert.match(read('README.md'), /Version: \*\*1\.14\.35\*\*/);
+  assert.match(read('index.html'), /id="version">v1\.14\.35</);
 });
 test('the Bitcoin beginner guide is linked once from every public page', () => {
   const pages = ['index.html', 'time-machine.html', 'what-is-bitcoin.html', 'green-garden.html', 'buy-bitcoin.html', 'bitcoin-chatter.html'];
@@ -277,4 +277,12 @@ test('time machine code has no secrets, exchange APIs or order placement', () =>
 test('optional bundled price file, if present, is valid daily BTC/GBP', { skip: !fs.existsSync(new URL('../data/btc-gbp-daily.csv', import.meta.url)) }, () => {
   const { points } = parseCSV(read('data/btc-gbp-daily.csv'));
   assert.ok(describeData(points).maxGap <= 3);
+});
+
+import { parseRss } from '../scripts/news-lib.js';
+test('RSS summaries end on a word boundary with an ellipsis', () => {
+  const description = 'Bitcoin '.repeat(40).trim();
+  const [story] = parseRss(`<item><title>Bitcoin news</title><link>https://example.com/story</link><description>${description}</description></item>`, 'Example');
+  assert.ok(story.description.length <= 220);
+  assert.match(story.description, /Bitcoin…$/);
 });
