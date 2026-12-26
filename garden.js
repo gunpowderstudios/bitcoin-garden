@@ -1,10 +1,10 @@
-import {initCurrency,money,moneyShort,toGBP,currency,symbol} from './currency.js?v=1.14.33-c1';
+import {initCurrency,money,moneyShort,toGBP,currency,symbol} from './currency.js?v=1.14.34-c1';
 // The Bitcoin Garden — Today's Prices page controller. Simulation only; read-only public price data.
-import { VERSION, signedPct, addDays, dayNumber, describeData } from './time-machine-engine.js?v=1.14.33';
-import { loadHistory } from './price-data.js?v=1.14.33';
-import { fetchLive, fetchSeries } from './live-price.js?v=1.14.33';
-import { RANGES, RANGE_ORDER, historySeries, changeOver, trimToWindow, downsample, axisLabel, tooltipLabel } from './price-ranges.js?v=1.14.33';
-import { forecast, describe, changeSince, SINCE_CHOICES } from './forecast-engine.js?v=1.14.33';
+import { VERSION, signedPct, addDays, dayNumber, describeData } from './time-machine-engine.js?v=1.14.34';
+import { loadHistory } from './price-data.js?v=1.14.34';
+import { fetchLive, fetchSeries } from './live-price.js?v=1.14.34';
+import { RANGES, RANGE_ORDER, historySeries, changeOver, trimToWindow, downsample, axisLabel, tooltipLabel } from './price-ranges.js?v=1.14.34';
+import { forecast, describe, changeSince, SINCE_CHOICES } from './forecast-engine.js?v=1.14.34';
 
 const $ = id => document.getElementById(id);
 await initCurrency();
@@ -198,7 +198,7 @@ function paintSoundBtn() { const b = $('soundBtn'); if (b) { const on = soundOn(
 function stopSpinSound() { if (spinAudio) { try { spinAudio.pause(); spinAudio.currentTime = 0; } catch {} } }
 function playSpinSound() {
   if (!soundOn()) return;
-  try { spinAudio = spinAudio || new Audio('./slots-spin.mp3?v=1.14.33'); spinAudio.currentTime = 0; spinAudio.volume = 0.7; const p = spinAudio.play(); if (p && p.catch) p.catch(() => {}); } catch {}
+  try { spinAudio = spinAudio || new Audio('./slots-spin.mp3?v=1.14.34'); spinAudio.currentTime = 0; spinAudio.volume = 0.7; const p = spinAudio.play(); if (p && p.catch) p.catch(() => {}); } catch {}
 }
 function resetReels() {
   spinToken++; spinning = false; stopSpinSound();
