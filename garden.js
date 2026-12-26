@@ -1,10 +1,10 @@
-import {initCurrency,money,moneyShort,toGBP,currency,symbol} from './currency.js?v=1.14.32-c1';
+import {initCurrency,money,moneyShort,toGBP,currency,symbol} from './currency.js?v=1.14.33-c1';
 // The Bitcoin Garden — Today's Prices page controller. Simulation only; read-only public price data.
-import { VERSION, signedPct, addDays, dayNumber, describeData } from './time-machine-engine.js?v=1.14.32';
-import { loadHistory } from './price-data.js?v=1.14.32';
-import { fetchLive, fetchSeries } from './live-price.js?v=1.14.32';
-import { RANGES, RANGE_ORDER, historySeries, changeOver, trimToWindow, downsample, axisLabel, tooltipLabel } from './price-ranges.js?v=1.14.32';
-import { forecast, describe, changeSince, SINCE_CHOICES } from './forecast-engine.js?v=1.14.32';
+import { VERSION, signedPct, addDays, dayNumber, describeData } from './time-machine-engine.js?v=1.14.33';
+import { loadHistory } from './price-data.js?v=1.14.33';
+import { fetchLive, fetchSeries } from './live-price.js?v=1.14.33';
+import { RANGES, RANGE_ORDER, historySeries, changeOver, trimToWindow, downsample, axisLabel, tooltipLabel } from './price-ranges.js?v=1.14.33';
+import { forecast, describe, changeSince, SINCE_CHOICES } from './forecast-engine.js?v=1.14.33';
 
 const $ = id => document.getElementById(id);
 await initCurrency();
@@ -198,7 +198,7 @@ function paintSoundBtn() { const b = $('soundBtn'); if (b) { const on = soundOn(
 function stopSpinSound() { if (spinAudio) { try { spinAudio.pause(); spinAudio.currentTime = 0; } catch {} } }
 function playSpinSound() {
   if (!soundOn()) return;
-  try { spinAudio = spinAudio || new Audio('./slots-spin.mp3?v=1.14.32'); spinAudio.currentTime = 0; spinAudio.volume = 0.7; const p = spinAudio.play(); if (p && p.catch) p.catch(() => {}); } catch {}
+  try { spinAudio = spinAudio || new Audio('./slots-spin.mp3?v=1.14.33'); spinAudio.currentTime = 0; spinAudio.volume = 0.7; const p = spinAudio.play(); if (p && p.catch) p.catch(() => {}); } catch {}
 }
 function resetReels() {
   spinToken++; spinning = false; stopSpinSound();
@@ -224,7 +224,7 @@ function predict() {
   for (let i = 0; i < 3; i++) {
     const w = $('rw' + i); w.className = 'reel-win spinning'; $('rn' + i).textContent = '';
     if (!reduce) timers[i] = setInterval(() => { if (my === spinToken) w.textContent = money0(lo + Math.random() * (hi - lo)); }, 60);
-    setTimeout(() => { if (my === spinToken) land(i); }, reduce ? 0 : 1000 + i * 650);
+    setTimeout(() => { if (my === spinToken) land(i); }, reduce ? 0 : 2200 + i * 800);
   }
 }
 $('predictBtn').addEventListener('click', predict);
