@@ -1,10 +1,10 @@
-import {initCurrency,money,moneyShort,toGBP,currency,symbol} from './currency.js?v=1.14.31-c1';
+import {initCurrency,money,moneyShort,toGBP,currency,symbol} from './currency.js?v=1.14.32-c1';
 // The Bitcoin Garden — Today's Prices page controller. Simulation only; read-only public price data.
-import { VERSION, signedPct, addDays, dayNumber, describeData } from './time-machine-engine.js?v=1.14.31';
-import { loadHistory } from './price-data.js?v=1.14.31';
-import { fetchLive, fetchSeries } from './live-price.js?v=1.14.31';
-import { RANGES, RANGE_ORDER, historySeries, changeOver, trimToWindow, downsample, axisLabel, tooltipLabel } from './price-ranges.js?v=1.14.31';
-import { forecast, describe, changeSince, SINCE_CHOICES } from './forecast-engine.js?v=1.14.31';
+import { VERSION, signedPct, addDays, dayNumber, describeData } from './time-machine-engine.js?v=1.14.32';
+import { loadHistory } from './price-data.js?v=1.14.32';
+import { fetchLive, fetchSeries } from './live-price.js?v=1.14.32';
+import { RANGES, RANGE_ORDER, historySeries, changeOver, trimToWindow, downsample, axisLabel, tooltipLabel } from './price-ranges.js?v=1.14.32';
+import { forecast, describe, changeSince, SINCE_CHOICES } from './forecast-engine.js?v=1.14.32';
 
 const $ = id => document.getElementById(id);
 await initCurrency();
@@ -191,9 +191,17 @@ function animateForecastChange() {
 }
 // ---------------------------------------------------------------- predict (slot-machine reels)
 const REEL_NOTES = ['1 in 10 past starts ended here or lower', 'the middle of what actually happened', '1 in 10 past starts ended here or higher'];
-let spinning = false, spinToken = 0;
+let spinning = false, spinToken = 0, spinAudio = null;
+const SOUND_KEY = 'bitcoin-garden-slots-sound';
+const soundOn = () => { try { return localStorage.getItem(SOUND_KEY) !== 'off'; } catch { return true; } };
+function paintSoundBtn() { const b = $('soundBtn'); if (b) { const on = soundOn(); b.textContent = on ? '🔊 Sound on' : '🔇 Sound off'; b.setAttribute('aria-pressed', String(on)); } }
+function stopSpinSound() { if (spinAudio) { try { spinAudio.pause(); spinAudio.currentTime = 0; } catch {} } }
+function playSpinSound() {
+  if (!soundOn()) return;
+  try { spinAudio = spinAudio || new Audio('./slots-spin.mp3?v=1.14.32'); spinAudio.currentTime = 0; spinAudio.volume = 0.7; const p = spinAudio.play(); if (p && p.catch) p.catch(() => {}); } catch {}
+}
 function resetReels() {
-  spinToken++; spinning = false;
+  spinToken++; spinning = false; stopSpinSound();
   for (let i = 0; i < 3; i++) { const w = $('rw' + i); if (w) { w.textContent = '---'; w.className = 'reel-win'; $('rn' + i).textContent = ''; } }
   const b = $('predictBtn'); if (b) { b.disabled = false; b.textContent = 'PREDICT'; }
 }
@@ -202,6 +210,7 @@ function predict() {
   const f = S.fc, e = f.end, vals = [e.p10, e.p50, e.p90], my = ++spinToken;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const lo = Math.max(1, e.p10 * 0.5), hi = e.p90 * 1.3;
+  if (!reduce) playSpinSound();
   spinning = true; $('predictBtn').disabled = true; $('predictBtn').textContent = 'SPINNING…'; $('predictOut').textContent = '';
   const timers = [];
   const land = i => {
@@ -215,10 +224,12 @@ function predict() {
   for (let i = 0; i < 3; i++) {
     const w = $('rw' + i); w.className = 'reel-win spinning'; $('rn' + i).textContent = '';
     if (!reduce) timers[i] = setInterval(() => { if (my === spinToken) w.textContent = money0(lo + Math.random() * (hi - lo)); }, 60);
-    setTimeout(() => { if (my === spinToken) land(i); }, reduce ? 0 : 1100 + i * 800);
+    setTimeout(() => { if (my === spinToken) land(i); }, reduce ? 0 : 1000 + i * 650);
   }
 }
 $('predictBtn').addEventListener('click', predict);
+$('soundBtn').addEventListener('click', () => { try { localStorage.setItem(SOUND_KEY, soundOn() ? 'off' : 'on'); } catch {} if (!soundOn()) stopSpinSound(); paintSoundBtn(); });
+paintSoundBtn();
 function renderForecast() {
   if (!S.points) return;
   $('error').hidden = true;

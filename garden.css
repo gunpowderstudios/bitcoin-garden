@@ -57,3 +57,4 @@
 .predict-out{text-align:center;margin:10px 0 0;color:#c5d9c1;font-size:13px}
 @keyframes reel-land{0%{transform:translateY(-14px);opacity:.3}60%{transform:translateY(3px)}100%{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){.reel-win.done{animation:none}}
+.sound-btn{display:block;margin:10px auto 0;min-height:44px;padding:8px 16px;font:inherit;font-size:13px;color:#c5d9c1;background:transparent;border:1px solid var(--line);border-radius:22px;cursor:pointer}.sound-btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
