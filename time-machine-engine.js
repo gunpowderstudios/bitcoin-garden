@@ -1,7 +1,7 @@
-// Bitcoin Garden Time Machine — pure simulation logic (v1.15.0).
+// Bitcoin Garden Time Machine — pure simulation logic (v1.15.2).
 // No DOM, no network, no credentials, no exchange access: this module only does
 // arithmetic on historical prices so it can be tested in Node and reused by the page.
-export const VERSION = '1.15.1';
+export const VERSION = '1.15.2';
 
 export const DEFAULTS = Object.freeze({
   amount: 100,   // £ planted at the start

@@ -1,7 +1,7 @@
 // Bitcoin Garden — shared historical BTC/GBP price loader.
 // Live source first, checked against the saved copy at ./data/btc-gbp-daily.csv (committed to this repo).
 // If the live file looks wrong or can't be reached, the saved copy is used. Prices are never invented.
-import { parseCSV, dayNumber } from './time-machine-engine.js?v=1.15.0';
+import { parseCSV, dayNumber } from './time-machine-engine.js?v=1.15.2';
 
 export const LIVE_URL = 'https://raw.githubusercontent.com/typedcypher/historical-bitcoin-prices/main/data/daily_bitcoin_prices.csv';
 export const LOCAL_URL = './data/btc-gbp-daily.csv';

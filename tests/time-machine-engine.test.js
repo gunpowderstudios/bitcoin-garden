@@ -209,7 +209,7 @@ test('signed money and percentages use real plus/minus signs', () => {
   assert.equal(formatGBP(1234567.5), '£1,234,567.50'); assert.equal(formatGBP(NaN), '—');
 });
 
-// ---------- v1.15.0 cash in (pick apples as the tree grows) ----------
+// ---------- v1.15.2 cash in (pick apples as the tree grows) ----------
 const mk = prices => prices.map((price, i) => ({ date: '2020-01-' + String(i + 1).padStart(2, '0'), price }));
 test('cash in sells what you planted each time the tree reaches the chosen multiple', () => {
   const r = simulate(mk([100, 100, 150, 200, 200, 400, 100]), { strategy: 'cashin', amount: 100, cashAt: 2, feePct: 0 });

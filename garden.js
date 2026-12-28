@@ -1,11 +1,11 @@
-import {initCurrency,money,moneyShort,toGBP,currency,symbol} from './currency.js?v=1.15.0';
+import {initCurrency,money,moneyShort,toGBP,currency,symbol} from './currency.js?v=1.15.2';
 // The Bitcoin Garden — Today's Prices page controller. Simulation only; read-only public price data.
-import { VERSION, signedPct, addDays, dayNumber, describeData } from './time-machine-engine.js?v=1.15.1';
-import { VALIDATION } from './forecast-validation.js?v=1.15.0';
-import { loadHistory } from './price-data.js?v=1.15.0';
-import { fetchLive, fetchSeries } from './live-price.js?v=1.15.0';
-import { RANGES, RANGE_ORDER, historySeries, changeOver, trimToWindow, downsample, axisLabel, tooltipLabel, movingAverageSeries } from './price-ranges.js?v=1.15.0';
-import { forecast, describe, changeSince, SINCE_CHOICES } from './forecast-engine.js?v=1.15.1';
+import { VERSION, signedPct, addDays, dayNumber, describeData } from './time-machine-engine.js?v=1.15.2';
+import { VALIDATION } from './forecast-validation.js?v=1.15.2';
+import { loadHistory } from './price-data.js?v=1.15.2';
+import { fetchLive, fetchSeries } from './live-price.js?v=1.15.2';
+import { RANGES, RANGE_ORDER, historySeries, changeOver, trimToWindow, downsample, axisLabel, tooltipLabel, movingAverageSeries } from './price-ranges.js?v=1.15.2';
+import { forecast, describe, changeSince, SINCE_CHOICES } from './forecast-engine.js?v=1.15.2';
 
 const $ = id => document.getElementById(id);
 const currencyReady = initCurrency();
@@ -210,7 +210,6 @@ function fmtReel(n) {
   return m && s.length > 8 ? m[1] + Math.round(parseFloat(m[2].replace(/,/g, ''))).toLocaleString('en-GB') + m[3] : s;
 }
 const monYear = d => MON[Number(d.slice(5, 7)) - 1] + ' ' + d.slice(0, 4);
-const unitWord = h => h === 30 ? 'month' : h === 365 ? 'year' : h / 365 + '-year period';
 // What each reel shows. 1 month / 1 year: our tested range. 5 years: three real, dated stretches of history (not a forecast).
 function reelFacts(f) {
   const e = f.end, amt = f.amount;
@@ -218,8 +217,8 @@ function reelFacts(f) {
     const s = f.stretches, picks = [s.p10, s.p50, s.p90];
     return { vals: picks.map(x => x.ratio * amt), notes: picks.map(x => 'Actual five-year period: ' + monYear(x.from) + ' to ' + monYear(x.to)) };
   }
-  const u = unitWord(f.horizonDays);
-  return { vals: [e.p10, e.p50, e.p90], notes: ['a rough ' + u + ': near the low end of past results', 'about the middle of past results', 'a lucky ' + u + ': near the high end of past results'] };
+  // The three levels are the 10th, 50th and 90th places of our range, so these are the shares the range is built on.
+  return { vals: [e.p10, e.p50, e.p90], notes: ['About a 10% chance of ending up here or lower', 'About a 50% chance of ending up above this', 'About a 10% chance of ending up here or higher'] };
 }
 let spinning = false, spinToken = 0, spinAudio = null;
 const SOUND_KEY = 'bitcoin-garden-slots-sound';
@@ -228,7 +227,7 @@ function paintSoundBtn() { const b = $('soundBtn'); if (b) { const on = soundOn(
 function stopSpinSound() { if (spinAudio) { try { spinAudio.pause(); spinAudio.currentTime = 0; } catch {} } }
 function playSpinSound() {
   if (!soundOn()) return;
-  try { spinAudio = spinAudio || new Audio('./slots-spin.mp3?v=1.15.0'); spinAudio.currentTime = 0; spinAudio.volume = 0.7; const p = spinAudio.play(); if (p && p.catch) p.catch(() => {}); } catch {}
+  try { spinAudio = spinAudio || new Audio('./slots-spin.mp3?v=1.15.2'); spinAudio.currentTime = 0; spinAudio.volume = 0.7; const p = spinAudio.play(); if (p && p.catch) p.catch(() => {}); } catch {}
 }
 function resetReels() {
   spinToken++; spinning = false; stopSpinSound();
@@ -251,7 +250,7 @@ function predict() {
       spinning = false; $('predictBtn').disabled = false; $('predictBtn').textContent = f.model === 'history' ? 'SHOW AGAIN' : 'PREDICT AGAIN';
       $('predictOut').textContent = f.model === 'history'
         ? 'In these actual five-year periods, ' + money0(f.amount) + ' would have become ' + money0(vals[0]) + ' (Rainy), ' + money0(vals[1]) + ' (Middle) and ' + money0(vals[2]) + ' (Sunny). That is history, not a forecast.'
-        : money0(f.amount) + ' planted today: Rainy ' + money0(vals[0]) + ', Middle ' + money0(vals[1]) + ', Sunny ' + money0(vals[2]) + '. A range drawn from past results, not a promise.';
+        : money0(f.amount) + ' planted today: Rainy ' + money0(vals[0]) + ', Middle ' + money0(vals[1]) + ', Sunny ' + money0(vals[2]) + '. The percentages are what our range is built on, from past results. Not a promise.';
     }
   };
   for (let i = 0; i < 3; i++) {
@@ -264,11 +263,13 @@ $('predictBtn').addEventListener('click', predict);
 $('soundBtn').addEventListener('click', () => { try { localStorage.setItem(SOUND_KEY, soundOn() ? 'off' : 'on'); } catch {} if (!soundOn()) stopSpinSound(); paintSoundBtn(); });
 paintSoundBtn();
 // How the range did when tested on the past (numbers come from forecast-validation.js, generated by tests/forecast-backtest.mjs).
+const pc = (a, n) => Math.round(100 * a / n) + '%';
 function renderReliability(f) {
   const v = VALIDATION[f.since]?.[f.horizonDays];
   const note = $('reelMatch');
+  $('reelIntro').textContent = f.model === 'history' ? 'Three actual examples from history (no percentages, because there is too little data):' : 'Three results from our range, based on historical prices:';
   if (f.model === 'balanced' && v) {
-    const text = 'Tested on the past: in ' + v.covered + ' of ' + v.n + ' monthly forecast dates (' + Math.round(100 * v.covered / v.n) + '%) real results landed between Rainy and Sunny. We aim for about 8 in 10. These dates overlap, so they are really only about ' + v.years + ' separate years of evidence, and the future may behave differently.';
+    const text = 'Tested on the past: in ' + v.covered + ' of ' + v.n + ' monthly forecast dates (' + Math.round(100 * v.covered / v.n) + '%) real results landed between Rainy and Sunny. We aim for about 8 in 10. Real results ended below Rainy ' + pc(v.below[0], v.n) + ' of the time (aim: 10%) and above Sunny ' + pc(v.n - v.below[2], v.n) + ' (aim: 10%). These dates overlap, so they are really only about ' + v.years + ' separate years of evidence, and the future may behave differently.';
     $('fReliability').textContent = text; note.textContent = text;
   } else {
     const count = Math.floor(f.spanDays / f.horizonDays);

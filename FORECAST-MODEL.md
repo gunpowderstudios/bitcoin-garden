@@ -1,4 +1,4 @@
-# Forecast model (v1.15.0)
+# Forecast model (v1.15.2)
 
 This is an educational simulator, not a calibrated forecast or an investment recommendation. Where evidence is thin, the site says so and shows less, not more.
 
@@ -8,7 +8,7 @@ This is an educational simulator, not a calibrated forecast or an investment rec
 | 1 month, 1 year | **Rainy / Middle / Sunny**: the low, middle and high values of a range for the amount planted | The "balanced" range (below) |
 | 5 years | The same three reels, but each is a **real, dated stretch of history** (for example "Jan 2018 to Jan 2023"), picked at the 10th / 50th / 90th place of the real five-year results | **History only, no forecast.** Only about one separate five-year stretch exists (about two since 2014), so no range can be tested |
 
-The reels no longer show a "% chance". The old percentages counted raw history against thresholds the model had already adjusted, so they could not be read as odds (for the 1-year, 2017 default they read roughly 7% / 73% / 20%, while the real test hit-rates were different).
+The reels briefly dropped their "% chance" labels in 1.15.0. From 1.15.2 they are back as the shares the range is built on (about 10% at or below Rainy, 50% above Middle, 10% at or above Sunny), for 1 month and 1 year only, with the tested tail rates shown beside them. The old percentages (removed in 1.15.0) counted raw history against thresholds the model had already adjusted, so they could not be read as odds (for the 1-year, 2017 default they read roughly 7% / 73% / 20%, while the real test hit-rates were different).
 
 ## The balanced range (1 month, 1 year)
 - Source: the daily BTC/GBP file in `data/` (see `data/README.md`), checked against the live file.

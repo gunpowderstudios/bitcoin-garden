@@ -18,3 +18,12 @@ test('the test results shown on the page cover every history choice and horizon,
 test('validation numbers were made from the data file in this repo (regenerate with tests/forecast-backtest.mjs --write-validation)', () => {
   assert.equal(VALIDATION_DATA_END, points.at(-1).date);
 });
+
+test('validation records the tested share below Rainy, Middle and Sunny', async () => {
+  const { VALIDATION } = await import('../forecast-validation.js');
+  for (const since in VALIDATION) for (const h in VALIDATION[since]) {
+    const v = VALIDATION[since][h];
+    assert.equal(v.below.length, 3);
+    assert.ok(v.below[0] <= v.below[1] && v.below[1] <= v.below[2] && v.below[2] <= v.n);
+  }
+});
