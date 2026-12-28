@@ -1,6 +1,6 @@
 import {initCurrency,money,moneyShort,toGBP,currency,symbol} from './currency.js?v=1.14.39';
 // The Bitcoin Garden — Today's Prices page controller. Simulation only; read-only public price data.
-import { VERSION, signedPct, addDays, dayNumber, describeData } from './time-machine-engine.js?v=1.14.46';
+import { VERSION, signedPct, addDays, dayNumber, describeData } from './time-machine-engine.js?v=1.14.47';
 import { loadHistory } from './price-data.js?v=1.14.40';
 import { fetchLive, fetchSeries } from './live-price.js?v=1.14.36';
 import { RANGES, RANGE_ORDER, historySeries, changeOver, trimToWindow, downsample, axisLabel, tooltipLabel, movingAverageSeries } from './price-ranges.js?v=1.14.44';
@@ -17,7 +17,7 @@ const money0 = n => formatGBP(n).replace(/\.00$/, '');
 const axis = n => symbol() + Math.round(n * (toGBP(1) ** -1)).toLocaleString('en-GB');
 
 $('version').textContent = 'v' + VERSION;
-const S = { points: null, live: null, price: null, cached: null, horizon: 365, timer: 0, tick: 0, range: '1y', series: null, source: '', unavailable: {} };
+const S = { points: null, live: null, price: null, cached: null, horizon: 365, timer: 0, tick: 0, range: 'all', series: null, source: '', unavailable: {} };
 const shortCache = {};
 
 // ---------------------------------------------------------------- live price
