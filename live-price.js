@@ -1,6 +1,7 @@
 // The Bitcoin Garden — live BTC/GBP price from public, key-free endpoints.
 // Read-only GET requests to public price tickers. No accounts, no keys, no trading.
 const KRAKEN = 'https://api.kraken.com/0/public/Ticker?pair=XBTGBP';
+const COINBASE = 'https://api.coinbase.com/v2/prices/BTC-GBP/spot';
 const COINGECKO = 'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=gbp&include_24hr_change=true';
 
 const num = v => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : NaN; };
@@ -32,12 +33,11 @@ async function getJSON(url, ms = 8000) {
 
 /** Try each public source in turn. Resolves with {price, changePct, changeLabel, source, at} or rejects. */
 export async function fetchLive() {
-  const tries = [[KRAKEN, parseKraken], [COINGECKO, parseCoinGecko]];
-  let last;
-  for (const [url, parse] of tries) {
-    try { return { ...parse(await getJSON(url)), at: Date.now() }; } catch (e) { last = e; }
-  }
-  throw last || new Error('No live price available');
+  const tries = [[KRAKEN, parseKraken], [COINGECKO, parseCoinGecko], [COINBASE, json => { const price = num(json?.data?.amount); if (!Number.isFinite(price) || json?.data?.currency !== 'GBP') throw new Error('Coinbase price missing'); return { price, changePct: null, source: 'Coinbase' }; }]];
+  return new Promise((resolve, reject) => {
+    let remaining = tries.length;
+    for (const [url, parse] of tries) getJSON(url).then(json => resolve({ ...parse(json), at: Date.now() })).catch(e => { if (--remaining === 0) reject(e); });
+  });
 }
 
 // ---------------------------------------------------------------- short-term charts (1H, 24H, 1W, 1M)
