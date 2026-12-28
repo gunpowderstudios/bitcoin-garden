@@ -59,13 +59,15 @@ export function forecast(points, { amount = 100, horizonDays = 365, since = '201
     const row = { day: d, p10: amount * percentile(r, 10), p25: amount * percentile(r, 25), p50: amount * percentile(r, 50), p75: amount * percentile(r, 75), p90: amount * percentile(r, 90) };
     fan.push(row);
     if (d === horizonDays) {
-      // In-sample historical proximity, NOT a calibrated probability of future accuracy.
-      const tolerance = 0.10;
-      const matchShares = [row.p10, row.p50, row.p90].map(value => {
-        const target = value / amount;
-        return r.filter(x => x >= target * (1 - tolerance) && x <= target * (1 + tolerance)).length / r.length;
-      });
-      final = { ...row, samples: r.length, best: amount * r.at(-1), worst: amount * r[0], upShare: r.filter(x => x > 1).length / r.length, lossShare: r.filter(x => x < 1).length / r.length, halvedShare: r.filter(x => x < 0.5).length / r.length, matchShares, matchTolerance: tolerance };
+      // Historical frequency of the three mutually exclusive outcome ranges.
+      const lo = percentile(r, 10), hi = percentile(r, 90);
+      let below = 0, above = 0;
+      for (const ratio of r) {
+        if (ratio < lo) below++;
+        else if (ratio > hi) above++;
+      }
+      const rangeShares = [below / r.length, (r.length - below - above) / r.length, above / r.length];
+      final = { ...row, samples: r.length, best: amount * r.at(-1), worst: amount * r[0], upShare: r.filter(x => x > 1).length / r.length, lossShare: r.filter(x => x < 1).length / r.length, halvedShare: r.filter(x => x < 0.5).length / r.length, rangeShares };
     }
   }
   const first = points.find(p => p.date >= since);
@@ -79,7 +81,7 @@ export function describe(f, fmt) {
   const spanDays = f.spanDays ?? 0, separate = Math.floor(spanDays / H);
   const noun = H === 30 ? 'month' : H % 365 === 0 ? (H / 365) + '-year stretch' : H + '-day stretch';
   return {
-    headline: 'In 8 out of 10 past ' + unit + ', ' + fmt(f.amount) + ' ended up somewhere between ' + fmt(e.p10) + ' and ' + fmt(e.p90) + '.',
+    headline: 'In about ' + Math.round(e.rangeShares[1] * 100) + '% of past ' + unit + ', ' + fmt(f.amount) + ' ended up somewhere between ' + fmt(e.p10) + ' and ' + fmt(e.p90) + '.',
     middle: 'The middle of the range was ' + fmt(e.p50) + '.',
     up: 'It finished higher in ' + Math.round(e.upShare * 100) + ' of every 100 periods and lower in ' + Math.round(e.lossShare * 100) + '.',
     extremes: 'The very best past period ended at ' + fmt(e.best) + ' and the very worst at ' + fmt(e.worst) + '.',
