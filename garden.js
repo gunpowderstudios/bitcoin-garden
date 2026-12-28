@@ -1,10 +1,10 @@
 import {initCurrency,money,moneyShort,toGBP,currency,symbol} from './currency.js?v=1.14.39';
 // The Bitcoin Garden — Today's Prices page controller. Simulation only; read-only public price data.
-import { VERSION, signedPct, addDays, dayNumber, describeData } from './time-machine-engine.js?v=1.14.43';
+import { VERSION, signedPct, addDays, dayNumber, describeData } from './time-machine-engine.js?v=1.14.44';
 import { loadHistory } from './price-data.js?v=1.14.40';
 import { fetchLive, fetchSeries } from './live-price.js?v=1.14.36';
-import { RANGES, RANGE_ORDER, historySeries, changeOver, trimToWindow, downsample, axisLabel, tooltipLabel } from './price-ranges.js?v=1.14.35';
-import { forecast, describe, changeSince, SINCE_CHOICES } from './forecast-engine.js?v=1.14.43';
+import { RANGES, RANGE_ORDER, historySeries, changeOver, trimToWindow, downsample, axisLabel, tooltipLabel, movingAverageSeries } from './price-ranges.js?v=1.14.44';
+import { forecast, describe, changeSince, SINCE_CHOICES } from './forecast-engine.js?v=1.14.44';
 
 const $ = id => document.getElementById(id);
 const currencyReady = initCurrency();
@@ -100,7 +100,7 @@ async function drawYearChart() {
   S.series = downsample(series, 400); S.source = res.source; drawChart();
 }
 function drawChart() {
-  const c = $('yearChart'); c.replaceChildren(); $('tip').hidden = true;
+  const c = $('yearChart'); c.replaceChildren(); $('tip').hidden = true; $('trendLegend').hidden = true;
   const r = RANGES[S.range];
   document.querySelectorAll('#rangeTabs .tab').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.range === S.range)));
   const ch = $('rangeChange');
@@ -116,12 +116,18 @@ function drawChart() {
   $('yearChart').setAttribute('aria-label', 'Bitcoin price over ' + r.words + ': ' + signedPct(chg.pct) + ', from ' + money0(chg.from) + ' to ' + money0(chg.to));
   const X0 = 74, X1 = 688, Y0 = 14, Y1 = 192, d0 = series[0].x, d1 = series.at(-1).x, span = d1 - d0;
   let lo = Infinity, hi = -Infinity; for (const s of series) { lo = Math.min(lo, s.v); hi = Math.max(hi, s.v); }
+  const trend = S.points && ['1y','all'].includes(S.range) ? downsample(movingAverageSeries(S.points).filter(p => p.x >= d0 && p.x <= d1),400) : [];
+  if (trend.length > 1) for (const p of trend) { lo = Math.min(lo,p.v); hi = Math.max(hi,p.v); }
   const pad = (hi - lo) * 0.08 || hi * 0.01; lo = Math.max(0, lo - pad); hi += pad;
   const X = x => X0 + (x - d0) / span * (X1 - X0), Y = v => Y1 - (v - lo) / (hi - lo) * (Y1 - Y0);
   for (const v of [hi, lo]) { svgEl('line', { x1: X0, x2: X1, y1: Y(v), y2: Y(v), stroke: '#2f5139' }, c); svgEl('text', { x: X0 - 6, y: Y(v) + 4, 'text-anchor': 'end' }, c).textContent = axis(v); }
   const line = series.map((s, i) => (i ? 'L' : 'M') + X(s.x).toFixed(1) + ' ' + Y(s.v).toFixed(1)).join(' ');
   svgEl('path', { d: line + ` L${X1} ${Y1} L${X0} ${Y1}Z`, fill: 'rgba(120,230,100,.18)' }, c);
   svgEl('path', { d: line, fill: 'none', stroke: down ? '#ff9b8a' : '#8cf06a', 'stroke-width': 3, 'stroke-linejoin': 'round' }, c);
+  if (trend.length > 1) {
+    svgEl('path',{d:trend.map((p,i)=>(i?'L':'M')+X(p.x).toFixed(1)+' '+Y(p.v).toFixed(1)).join(' '),fill:'none',stroke:'#ffe9a0','stroke-dasharray':'7 5','stroke-width':2},c);
+    $('trendLegend').hidden = false;
+  }
   svgEl('circle', { cx: X1, cy: Y(series.at(-1).v), r: 5.5, fill: '#fff', stroke: '#2a6a2a', 'stroke-width': 2 }, c);
   for (let k = 0; k <= 4; k++) {
     const x = d0 + span * k / 4;
@@ -146,7 +152,7 @@ function drawFan(f) {
   const c = $('fanChart'); c.replaceChildren();
   const X0 = 74, X1 = 612, Y0 = 16, Y1 = 238, H = f.horizonDays;
   let lo = Math.min(f.amount, ...f.fan.map(r => r.p10)), hi = Math.max(f.amount, ...f.fan.map(r => r.p90));
-  const pad = (hi - lo) * 0.08; lo = Math.max(0, lo - pad); hi += pad;
+  const pad = (hi - lo) * 0.08 || hi * 0.01; lo = Math.max(0, lo - pad); hi += pad;
   const X = d => X0 + d / H * (X1 - X0), Y = v => Y1 - (v - lo) / (hi - lo) * (Y1 - Y0);
   for (const v of [hi, lo]) { svgEl('line', { x1: X0, x2: X1, y1: Y(v), y2: Y(v), stroke: '#2f5139' }, c); svgEl('text', { x: X0 - 6, y: Y(v) + 4, 'text-anchor': 'end' }, c).textContent = axis(v); }
   const band = (a, b, fill) => { const up = f.fan.map((r, i) => (i ? 'L' : 'M') + X(r.day).toFixed(1) + ' ' + Y(r[b]).toFixed(1)).join(' '); const down = [...f.fan].reverse().map(r => 'L' + X(r.day).toFixed(1) + ' ' + Y(r[a]).toFixed(1)).join(' '); svgEl('path', { d: up + ' ' + down + 'Z', fill }, c); };
@@ -164,7 +170,7 @@ function drawFan(f) {
     const d = Math.round(H * k / 4), date = addDays(today, d);
     svgEl('text', { x: X(d), y: 262, 'text-anchor': k === 0 ? 'start' : k === 4 ? 'end' : 'middle' }, c).textContent = k === 0 ? 'Today' : (H <= 90 ? Number(date.slice(8)) + ' ' + MONTHS[Number(date.slice(5, 7)) - 1] : MONTHS[Number(date.slice(5, 7)) - 1] + ' ’' + date.slice(2, 4));
   }
-  $('fanChart').setAttribute('aria-label', 'Range of possible values for ' + money0(f.amount) + ' after ' + H + ' days: 8 in 10 past cases ended between ' + money0(e.p10) + ' and ' + money0(e.p90));
+  $('fanChart').setAttribute('aria-label', 'Range of possible values for ' + money0(f.amount) + ' after ' + H + ' days: ' + Math.round(e.rangeShares[1] * 100) + '% of past cases ended between ' + money0(e.p10) + ' and ' + money0(e.p90));
 }
 // Colour only the values that change with the selected amount or time period.
 function markForecastChanges(target, copy) {
@@ -218,7 +224,7 @@ function predict() {
     w.textContent = money0(vals[i]); w.className = 'reel-win done'; $('rn' + i).textContent = Math.round(e.rangeShares[i] * 100) + '% ' + REEL_RANGE_LABELS[i];
     if (i === 2) {
       spinning = false; $('predictBtn').disabled = false; $('predictBtn').textContent = 'PREDICT AGAIN';
-      $('predictOut').textContent = money0(f.amount) + ' planted today could be worth about ' + money0(vals[1]) + ' in the middle, from ' + money0(vals[0]) + ' on a rainy day to ' + money0(vals[2]) + ' on a sunny one. Based on what Bitcoin has actually done before. Not a promise.';
+      $('predictOut').textContent = money0(f.amount) + ' planted today could be worth about ' + money0(vals[1]) + ' in the middle, from ' + money0(vals[0]) + ' on a rainy day to ' + money0(vals[2]) + ' on a sunny one. Based on historical data, not a promise.';
     }
   };
   for (let i = 0; i < 3; i++) {
@@ -230,18 +236,29 @@ function predict() {
 $('predictBtn').addEventListener('click', predict);
 $('soundBtn').addEventListener('click', () => { try { localStorage.setItem(SOUND_KEY, soundOn() ? 'off' : 'on'); } catch {} if (!soundOn()) stopSpinSound(); paintSoundBtn(); });
 paintSoundBtn();
+// Dated, reproducible comparison of monthly forecast origins; not a live accuracy guarantee.
+const BACKTEST_2026 = {"2014-01-01":{"30":[40,48,1],"365":[36,36,9]},"2017-01-01":{"30":[43,47,3],"365":[37,37,7]},"2020-01-01":{"30":[40,48,1],"365":[36,36,12]}};
+function renderReliability(f) {
+  const v = BACKTEST_2026[f.since]?.[f.horizonDays];
+  $('fReliability').textContent = f.model === 'balanced' && v
+    ? '2023–2026 backtest: '+v[0]+' of '+v[1]+' past forecast dates fell inside the range. Range error score '+v[2]+'% lower than the historical-only model. Dates can overlap; future accuracy is unknown.'
+    : 'Five-year outlook: historical range only. Too little independent history to validate an improved model.';
+  $('fModel').textContent = f.model === 'balanced'
+    ? 'Balanced forecast · blends full and recent history and tempers past growth'
+    : 'Historical forecast · five-year data is limited';
+}
 function renderForecast() {
   if (!S.points) return;
   $('error').hidden = true;
   const amount = toGBP(Number($('fAmount').value));
   try {
-    const f = forecast(S.points, { amount, horizonDays: S.horizon, since: SINCE_CHOICES[$('since').value] });
+    const f = forecast(S.points, { amount, horizonDays: S.horizon, since: SINCE_CHOICES[$('since').value], method: 'balanced' });
     const d = describe(f, money0);
     markForecastChanges($('fHeadline'), d.headline); markForecastChanges($('fMiddle'), d.middle); markForecastChanges($('fUp'), d.up);
     markForecastChanges($('fCaution'), d.caution);
     markForecastChanges($('fExtremes'), d.extremes + ' Based on ' + d.samples.toLocaleString('en-GB') + ' past planting days since ' + $('since').selectedOptions[0].textContent.split(' ')[0] + '.');
-    drawFan(f); S.fc = f; resetReels();
-  } catch (e) { S.fc = null; resetReels(); $('fHeadline').textContent = e.message; $('fMiddle').textContent = $('fUp').textContent = $('fExtremes').textContent = $('fCaution').textContent = ''; $('fanChart').replaceChildren(); }
+    drawFan(f); renderReliability(f); S.fc = f; resetReels();
+  } catch (e) { S.fc = null; resetReels(); $('fReliability').textContent = $('fModel').textContent = ''; $('fHeadline').textContent = e.message; $('fMiddle').textContent = $('fUp').textContent = $('fExtremes').textContent = $('fCaution').textContent = ''; $('fanChart').replaceChildren(); }
 }
 for (const b of $('horizons').querySelectorAll('button')) b.onclick = () => { const changed = S.horizon !== Number(b.dataset.days); S.horizon = Number(b.dataset.days); $('horizons').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderForecast(); if (changed && S.points) animateForecastChange(); };
 let deb = 0; $('fAmount').addEventListener('input', () => { clearTimeout(deb); deb = setTimeout(renderForecast, 150); });

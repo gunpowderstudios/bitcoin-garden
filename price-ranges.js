@@ -66,3 +66,19 @@ export function tooltipLabel(x, spanMs) {
   return spanMs <= 45 * 86400e3 ? day + ', ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) : day;
 }
 export { dayNumber };
+
+// A trailing 365-calendar-day arithmetic mean; uses only dated observations in that window.
+// This is a historical trajectory aid, not a future projection.
+const trendCache = new WeakMap();
+export function movingAverageSeries(points) {
+  if (trendCache.has(points)) return trendCache.get(points);
+  let start = 0, sum = 0; const out = [];
+  for (let i=0; i<points.length; i++) {
+    const day = dayNumber(points[i].date);
+    sum += points[i].price;
+    while (day - dayNumber(points[start].date) >= 365) sum -= points[start++].price;
+    if (i - start + 1 >= 365) out.push({x: Date.parse(points[i].date+'T00:00:00Z'), v:sum/(i-start+1)});
+  }
+  trendCache.set(points,out);
+  return out;
+}

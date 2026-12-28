@@ -27,7 +27,7 @@
 <link rel="manifest" href="./site.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Bitcoin Garden">
 <link rel="stylesheet" href="./time-machine.css?v=1.14.41">
-<link rel="stylesheet" href="./garden.css?v=1.14.42">
+<link rel="stylesheet" href="./garden.css?v=1.14.44">
 <style>
 
 /* Consistent clickable Bitcoin Garden masthead across all public pages */
@@ -100,7 +100,7 @@
   <div class="chartwrap" id="rangeWrap">
     <svg class="chart" id="yearChart" viewBox="0 0 700 220" role="img" aria-label="Bitcoin's price chart"></svg>
     <div class="tip" id="tip" hidden></div>
-    <div class="legend"><span><b style="color:#8cf06a">━</b> <span id="rangeLegend">Bitcoin’s price over the last year (GBP)</span></span></div>
+    <div class="legend"><span><b style="color:#8cf06a">━</b> <span id="rangeLegend">Bitcoin’s price over the last year (GBP)</span></span><span id="trendLegend" hidden><b style="color:#ffe9a0">┄</b> 365-day moving average</span></div>
   </div>
 </section>
 
@@ -128,13 +128,14 @@
     <div class="reel mid"><div class="reel-label">⛅ Middle ground</div><div class="reel-win" id="rw1" aria-hidden="true">---</div><div class="reel-note" id="rn1"></div></div>
     <div class="reel high"><div class="reel-label">☀️ Sunny day</div><div class="reel-win" id="rw2" aria-hidden="true">---</div><div class="reel-note" id="rn2"></div></div>
   </div>
-  <p class="hint reel-match-explain">Percentages show past outcomes: below Rainy, between Rainy and Sunny, or above Sunny. The middle figure is the historical median, not an exact prediction. Future results may differ.</p>
+  <p class="hint reel-match-explain">Percentages show how often past outcomes fell below Rainy, between Rainy and Sunny, or above Sunny. The middle is an estimate, not an exact prediction. Future results may differ.</p>
   <button type="button" class="predict-btn" id="predictBtn">PREDICT</button>
   <button type="button" class="sound-btn" id="soundBtn" aria-pressed="true">🔊 Sound on</button>
-  <p class="fine predict-out" id="predictOut" aria-live="polite" aria-atomic="true">Press Predict to spin the reels. They land on what Bitcoin has actually done before. Not a promise.</p>
+  <p class="fine predict-out" id="predictOut" aria-live="polite" aria-atomic="true">Press Predict to spin the reels. They use historical price data. Not a promise.</p>
   <div class="resultbox" id="fResult" aria-live="polite">
+    <p class="fine" id="fModel"></p>
     <p class="big" id="fHeadline">Working it out…</p>
-    <p id="fMiddle"></p><p id="fUp"></p><p class="fine" id="fExtremes"></p><p class="fine caution" id="fCaution"></p>
+    <p id="fMiddle"></p><p id="fUp"></p><p class="fine" id="fExtremes"></p><p class="fine caution" id="fCaution"></p><p class="fine" id="fReliability"></p>
   </div>
   <div class="chartwrap">
     <svg class="chart" id="fanChart" viewBox="0 0 700 280" role="img" aria-label="Range of possible values for your money"></svg>
@@ -142,12 +143,12 @@
       <span><i class="sw wide"></i> Possible Ups &amp; Downs</span>
       <span><i class="sw mid"></i> More Typical Outcomes</span>
       <span><b style="color:#ffe9a0">━</b> Middle Ground</span>
-      <details style="width:100%;margin-top:9px;font-size:13px;color:#c5d9c1"><summary style="cursor:pointer">What do these shaded areas mean?</summary><p style="margin:7px 0">The lighter, wider area shows the middle 80% of outcomes from past Bitcoin price movements. The darker area shows the middle 50%. The line marks the middle historical outcome. These are examples from the past, not limits on what Bitcoin could do next; the real future could be much better or worse.</p></details>
+      <details style="width:100%;margin-top:9px;font-size:13px;color:#c5d9c1"><summary style="cursor:pointer">What do these shaded areas mean?</summary><p style="margin:7px 0">The lighter area is the model’s broad range (10th to 90th percentile levels); the darker area is its middle range (25th to 75th). The line is the middle estimate. Actual historical coverage is shown above. None of these are limits or guaranteed chances for the future.</p></details>
     </div>
   </div>
   <details class="advanced">
     <summary>⚙️ How this is worked out (optional)</summary>
-    <p class="hint" id="fMethod">We take every past day since the chosen start year as a pretend “planting day” and see what the money was worth after your chosen time. We then show where most of those results landed. Planting days close together overlap, so treat it as a rough guide.</p>
+    <p class="hint" id="fMethod">We compare completed historical periods of the selected length. For one month and one year, the balanced model blends full-history and recent three-year return distributions, then halves the middle compounded growth assumption in logarithmic terms. For five years we retain the original historical range. The dated backtest compares forecasts made using only earlier prices. Planting days and test dates can overlap, so treat them as rough guides.</p>
     <div class="fields"><div><label for="since">Use history since</label>
       <select id="since"><option value="y2017" selected>2017 (recommended)</option><option value="y2020">2020</option><option value="all">2014 (everything we trust)</option></select>
       <p class="hint">Bitcoin’s earliest years had huge jumps that may never repeat, so older history can look rosier than it should.</p></div></div>
@@ -171,8 +172,8 @@
 <div class="warn">
   <b>Please read:</b> The Bitcoin Garden is a simulation and learning toy. It never touches real money, exchange accounts or API keys and cannot place trades. Nothing here is financial advice or an invitation to buy or sell anything. Bitcoin prices can fall as well as rise, and you could lose all the money you put in a real investment.
 </div>
-<footer class="sitefoot">The Bitcoin Garden © <a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener noreferrer">Gunpowder Studios</a> 2026 <span class="footer-version" id="version">v1.14.43</span></footer>
+<footer class="sitefoot">The Bitcoin Garden © <a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener noreferrer">Gunpowder Studios</a> 2026 <span class="footer-version" id="version">v1.14.44</span></footer>
 </main>
-<script type="module" src="./garden.js?v=1.14.43"></script>
+<script type="module" src="./garden.js?v=1.14.44"></script>
 </body>
 </html>

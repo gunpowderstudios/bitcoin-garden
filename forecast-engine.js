@@ -1,6 +1,6 @@
 // The Bitcoin Garden — "weather forecast" engine. Pure arithmetic on historical prices.
-// It does NOT predict the price. It answers: "in the past, after an amount was planted, how
-// did the value look N days later?" and reports the spread of what really happened.
+// Historical ranges and an experimental, backtested balanced range model. Neither is a
+// calibrated probability of future prices; both use only observed historical returns.
 import { dayNumber, addDays, simulate } from './time-machine-engine.js';
 
 export const HORIZONS = Object.freeze({ month: 30, year: 365, fiveYears: 1825 });
@@ -41,14 +41,31 @@ function sortedRatios(points, d, since) {
   return cache.get(key);
 }
 
+export const FORECAST_PERCENTILES = Object.freeze([10, 25, 50, 75, 90]);
+const logPercentile = (sorted, p) => {
+  const i = (sorted.length - 1) * p / 100, lo = Math.floor(i), hi = Math.ceil(i);
+  const a = Math.log(sorted[lo]), b = Math.log(sorted[hi]);
+  return a + (b - a) * (i - lo);
+};
+
+/** Both arrays must be sorted ascending. Equal blend of full and recent log quantiles,
+ * then halve their blended median log growth (shrink toward no price change).
+ * This retains the spread in log space; not a calibrated probability distribution. */
+export function forecastQuantiles(full, recent = full, method = 'historical') {
+  if (method !== 'balanced') return FORECAST_PERCENTILES.map(p => percentile(full, p));
+  const combined = FORECAST_PERCENTILES.map(p => (logPercentile(full, p) + logPercentile(recent, p)) / 2);
+  return combined.map(x => Math.exp(x - combined[2] / 2));
+}
+
 /**
  * Range of outcomes from history.
  * Returns bands (10th/25th/50th/75th/90th percentile) of the pot's value for planting `amount` today,
  * at ~`steps` points between now and `horizonDays`, plus the share of past windows that ended higher.
  */
-export function forecast(points, { amount = 100, horizonDays = 365, since = '2014-01-01', steps = 48 } = {}) {
+export function forecast(points, { amount = 100, horizonDays = 365, since = '2014-01-01', steps = 48, method = 'historical' } = {}) {
   if (!Number.isFinite(amount) || amount <= 0) throw new Error('Please enter an amount above £0.');
   if (!Number.isInteger(horizonDays) || horizonDays < 7 || horizonDays > 3650) throw new Error('Please choose a period between a week and ten years.');
+  const model = method === 'balanced' && horizonDays <= 365 ? 'balanced' : 'historical';
   const fan = [{ day: 0, p10: amount, p25: amount, p50: amount, p75: amount, p90: amount }];
   let final = null;
   const days = new Set();
@@ -56,11 +73,15 @@ export function forecast(points, { amount = 100, horizonDays = 365, since = '201
   for (const d of [...days].sort((a, b) => a - b)) {
     const r = sortedRatios(points, d, since);
     if (r.length < MIN_SAMPLES) throw new Error('Not enough price history for that period. Try a shorter period or an earlier "history since" choice.');
-    const row = { day: d, p10: amount * percentile(r, 10), p25: amount * percentile(r, 25), p50: amount * percentile(r, 50), p75: amount * percentile(r, 75), p90: amount * percentile(r, 90) };
+    // Last three years of completed starting windows, ending no later than the latest daily price.
+    const recentFrom = addDays(points.at(-1).date, -d - 1094);
+    const recent = model === 'balanced' ? sortedRatios(points, d, recentFrom > since ? recentFrom : since) : r;
+    const [q10,q25,q50,q75,q90] = forecastQuantiles(r, recent.length >= MIN_SAMPLES ? recent : r, model);
+    const row = { day: d, p10: amount * q10, p25: amount * q25, p50: amount * q50, p75: amount * q75, p90: amount * q90 };
     fan.push(row);
     if (d === horizonDays) {
       // Historical frequency of the three mutually exclusive outcome ranges.
-      const lo = percentile(r, 10), hi = percentile(r, 90);
+      const lo = q10, hi = q90;
       let below = 0, above = 0;
       for (const ratio of r) {
         if (ratio < lo) below++;
@@ -71,7 +92,7 @@ export function forecast(points, { amount = 100, horizonDays = 365, since = '201
     }
   }
   const first = points.find(p => p.date >= since);
-  return { amount, horizonDays, since, fan, end: final, spanDays: first ? dayNumber(points.at(-1).date) - dayNumber(first.date) : 0 };
+  return { amount, horizonDays, since, model, fan, end: final, spanDays: first ? dayNumber(points.at(-1).date) - dayNumber(first.date) : 0 };
 }
 
 /** Plain-English summary of a forecast result. `fmt` formats pounds. */
@@ -82,7 +103,7 @@ export function describe(f, fmt) {
   const noun = H === 30 ? 'month' : H % 365 === 0 ? (H / 365) + '-year stretch' : H + '-day stretch';
   return {
     headline: 'In about ' + Math.round(e.rangeShares[1] * 100) + '% of past ' + unit + ', ' + fmt(f.amount) + ' ended up somewhere between ' + fmt(e.p10) + ' and ' + fmt(e.p90) + '.',
-    middle: 'The middle of the range was ' + fmt(e.p50) + '.',
+    middle: (f.model === 'balanced' ? 'The balanced model’s middle estimate is ' : 'The historical median was ') + fmt(e.p50) + '.',
     up: 'It finished higher in ' + Math.round(e.upShare * 100) + ' of every 100 periods and lower in ' + Math.round(e.lossShare * 100) + '.',
     extremes: 'The very best past period ended at ' + fmt(e.best) + ' and the very worst at ' + fmt(e.worst) + '.',
     caution: 'Careful: this uses every starting day, but neighbouring days overlap. There ' + (separate === 1 ? 'is' : 'are') + ' only about ' + separate + ' completely separate ' + (separate === 1 ? noun : noun + (noun.endsWith('stretch') ? 'es' : 's')) + ' in the history used' + (separate < 20 ? ', so for this period treat it as a very rough guide.' : '.'),
