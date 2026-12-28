@@ -1,4 +1,4 @@
-import {initCurrency,money,moneyShort,toGBP,currency,symbol} from './currency.js?v=1.14.35-c1';
+import {initCurrency,money,moneyShort,toGBP,currency,symbol} from './currency.js?v=1.14.37';
 // The Bitcoin Garden — Today's Prices page controller. Simulation only; read-only public price data.
 import { VERSION, signedPct, addDays, dayNumber, describeData } from './time-machine-engine.js?v=1.14.35';
 import { loadHistory } from './price-data.js?v=1.14.35';
