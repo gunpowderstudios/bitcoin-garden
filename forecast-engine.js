@@ -58,7 +58,15 @@ export function forecast(points, { amount = 100, horizonDays = 365, since = '201
     if (r.length < MIN_SAMPLES) throw new Error('Not enough price history for that period. Try a shorter period or an earlier "history since" choice.');
     const row = { day: d, p10: amount * percentile(r, 10), p25: amount * percentile(r, 25), p50: amount * percentile(r, 50), p75: amount * percentile(r, 75), p90: amount * percentile(r, 90) };
     fan.push(row);
-    if (d === horizonDays) final = { ...row, samples: r.length, best: amount * r.at(-1), worst: amount * r[0], upShare: r.filter(x => x > 1).length / r.length, lossShare: r.filter(x => x < 1).length / r.length, halvedShare: r.filter(x => x < 0.5).length / r.length };
+    if (d === horizonDays) {
+      // In-sample historical proximity, NOT a calibrated probability of future accuracy.
+      const tolerance = 0.10;
+      const matchShares = [row.p10, row.p50, row.p90].map(value => {
+        const target = value / amount;
+        return r.filter(x => x >= target * (1 - tolerance) && x <= target * (1 + tolerance)).length / r.length;
+      });
+      final = { ...row, samples: r.length, best: amount * r.at(-1), worst: amount * r[0], upShare: r.filter(x => x > 1).length / r.length, lossShare: r.filter(x => x < 1).length / r.length, halvedShare: r.filter(x => x < 0.5).length / r.length, matchShares, matchTolerance: tolerance };
+    }
   }
   const first = points.find(p => p.date >= since);
   return { amount, horizonDays, since, fan, end: final, spanDays: first ? dayNumber(points.at(-1).date) - dayNumber(first.date) : 0 };

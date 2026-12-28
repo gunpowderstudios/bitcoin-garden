@@ -1,10 +1,10 @@
 import {initCurrency,money,moneyShort,toGBP,currency,symbol} from './currency.js?v=1.14.39';
 // The Bitcoin Garden — Today's Prices page controller. Simulation only; read-only public price data.
-import { VERSION, signedPct, addDays, dayNumber, describeData } from './time-machine-engine.js?v=1.14.41';
+import { VERSION, signedPct, addDays, dayNumber, describeData } from './time-machine-engine.js?v=1.14.42';
 import { loadHistory } from './price-data.js?v=1.14.40';
 import { fetchLive, fetchSeries } from './live-price.js?v=1.14.36';
 import { RANGES, RANGE_ORDER, historySeries, changeOver, trimToWindow, downsample, axisLabel, tooltipLabel } from './price-ranges.js?v=1.14.35';
-import { forecast, describe, changeSince, SINCE_CHOICES } from './forecast-engine.js?v=1.14.40';
+import { forecast, describe, changeSince, SINCE_CHOICES } from './forecast-engine.js?v=1.14.42';
 
 const $ = id => document.getElementById(id);
 const currencyReady = initCurrency();
@@ -190,7 +190,7 @@ function animateForecastChange() {
   box.classList.add('forecast-updated');
 }
 // ---------------------------------------------------------------- predict (slot-machine reels)
-const REEL_NOTES = ['1 in 10 past starts ended here or lower', 'the middle of what actually happened', '1 in 10 past starts ended here or higher'];
+const matchPct = share => share === 0 ? '0%' : share === 1 ? '100%' : share < .005 ? '<1%' : share > .995 ? '>99%' : Math.round(share * 100) + '%';
 let spinning = false, spinToken = 0, spinAudio = null;
 const SOUND_KEY = 'bitcoin-garden-slots-sound';
 const soundOn = () => { try { return localStorage.getItem(SOUND_KEY) !== 'off'; } catch { return true; } };
@@ -215,7 +215,7 @@ function predict() {
   const timers = [];
   const land = i => {
     clearInterval(timers[i]); const w = $('rw' + i);
-    w.textContent = money0(vals[i]); w.className = 'reel-win done'; $('rn' + i).textContent = REEL_NOTES[i];
+    w.textContent = money0(vals[i]); w.className = 'reel-win done'; $('rn' + i).textContent = matchPct(e.matchShares[i]) + ' historical match';
     if (i === 2) {
       spinning = false; $('predictBtn').disabled = false; $('predictBtn').textContent = 'PREDICT AGAIN';
       $('predictOut').textContent = money0(f.amount) + ' planted today could be worth about ' + money0(vals[1]) + ' in the middle, from ' + money0(vals[0]) + ' on a rainy day to ' + money0(vals[2]) + ' on a sunny one. Based on what Bitcoin has actually done before. Not a promise.';
@@ -241,7 +241,7 @@ function renderForecast() {
     markForecastChanges($('fCaution'), d.caution);
     markForecastChanges($('fExtremes'), d.extremes + ' Based on ' + d.samples.toLocaleString('en-GB') + ' past planting days since ' + $('since').selectedOptions[0].textContent.split(' ')[0] + '.');
     drawFan(f); S.fc = f; resetReels();
-  } catch (e) { $('fHeadline').textContent = e.message; $('fMiddle').textContent = $('fUp').textContent = $('fExtremes').textContent = $('fCaution').textContent = ''; $('fanChart').replaceChildren(); }
+  } catch (e) { S.fc = null; resetReels(); $('fHeadline').textContent = e.message; $('fMiddle').textContent = $('fUp').textContent = $('fExtremes').textContent = $('fCaution').textContent = ''; $('fanChart').replaceChildren(); }
 }
 for (const b of $('horizons').querySelectorAll('button')) b.onclick = () => { const changed = S.horizon !== Number(b.dataset.days); S.horizon = Number(b.dataset.days); $('horizons').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderForecast(); if (changed && S.points) animateForecastChange(); };
 let deb = 0; $('fAmount').addEventListener('input', () => { clearTimeout(deb); deb = setTimeout(renderForecast, 150); });
