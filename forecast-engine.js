@@ -14,16 +14,31 @@ export function percentile(sorted, p) {
 }
 
 /** All d-day growth ratios (later price / earlier price) for windows that start on or after `since`. */
+const ratioCache = new WeakMap();
+const dayCache = new WeakMap();
 export function windowRatios(points, d, since) {
+  let dates = dayCache.get(points);
+  if (!dates) { dates = points.map(p => dayNumber(p.date)); dayCache.set(points, dates); }
   const out = [];
   for (let i = 0; i < points.length; i++) {
     if (points[i].date < since) continue;
     const j = i + d;
     if (j >= points.length) break;
-    if (dayNumber(points[j].date) - dayNumber(points[i].date) !== d) continue; // only genuine d-day windows
+    if (dates[j] - dates[i] !== d) continue; // only genuine d-day windows
     out.push(points[j].price / points[i].price);
   }
   return out;
+}
+
+function sortedRatios(points, d, since) {
+  let cache = ratioCache.get(points);
+  if (!cache) { cache = new Map(); ratioCache.set(points, cache); }
+  const key = since + ':' + d;
+  if (!cache.has(key)) {
+    if (cache.size >= 160) cache.delete(cache.keys().next().value);
+    cache.set(key, windowRatios(points, d, since).sort((a,b) => a-b));
+  }
+  return cache.get(key);
 }
 
 /**
@@ -39,7 +54,7 @@ export function forecast(points, { amount = 100, horizonDays = 365, since = '201
   const days = new Set();
   for (let k = 1; k <= steps; k++) days.add(Math.max(1, Math.round(horizonDays * k / steps)));
   for (const d of [...days].sort((a, b) => a - b)) {
-    const r = windowRatios(points, d, since).sort((a, b) => a - b);
+    const r = sortedRatios(points, d, since);
     if (r.length < MIN_SAMPLES) throw new Error('Not enough price history for that period. Try a shorter period or an earlier "history since" choice.');
     const row = { day: d, p10: amount * percentile(r, 10), p25: amount * percentile(r, 25), p50: amount * percentile(r, 50), p75: amount * percentile(r, 75), p90: amount * percentile(r, 90) };
     fan.push(row);
