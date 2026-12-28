@@ -1,9 +1,9 @@
-import {initCurrency,money,moneyShort,toGBP,currency,symbol} from './currency.js?v=1.14.37';
+import {initCurrency,money,moneyShort,toGBP,currency,symbol} from './currency.js?v=1.14.39';
 // Bitcoin Garden Time Machine — page controller (v1.14.35). Simulation only: no accounts, keys or trading.
 import {
   VERSION, DEFAULTS, parseCSV, describeData, validateSettings, selectRange, simulate, plantFor, STAGES,
   addDays, addYears, dayNumber, signedPct
-} from './time-machine-engine.js?v=1.14.38';
+} from './time-machine-engine.js?v=1.14.39';
 import { createPlant } from './time-machine-plant.js?v=1.14.35-fruit-2';
 import { createSound } from './time-machine-sound.js?v=1.14.35';
 import { loadHistory } from './price-data.js?v=1.14.35';
