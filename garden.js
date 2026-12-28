@@ -1,6 +1,6 @@
 import {initCurrency,money,moneyShort,toGBP,currency,symbol} from './currency.js?v=1.14.39';
 // The Bitcoin Garden — Today's Prices page controller. Simulation only; read-only public price data.
-import { VERSION, signedPct, addDays, dayNumber, describeData } from './time-machine-engine.js?v=1.14.45';
+import { VERSION, signedPct, addDays, dayNumber, describeData } from './time-machine-engine.js?v=1.14.46';
 import { loadHistory } from './price-data.js?v=1.14.40';
 import { fetchLive, fetchSeries } from './live-price.js?v=1.14.36';
 import { RANGES, RANGE_ORDER, historySeries, changeOver, trimToWindow, downsample, axisLabel, tooltipLabel, movingAverageSeries } from './price-ranges.js?v=1.14.44';
@@ -100,7 +100,7 @@ async function drawYearChart() {
   S.series = downsample(series, 400); S.source = res.source; drawChart();
 }
 function drawChart() {
-  const c = $('yearChart'); c.replaceChildren(); $('tip').hidden = true; $('trendLegend').hidden = true;
+  const c = $('yearChart'); c.replaceChildren(); $('tip').hidden = true; $('trendLegend').hidden = true; $('trajectoryLegend').hidden = true;
   const r = RANGES[S.range];
   document.querySelectorAll('#rangeTabs .tab').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.range === S.range)));
   const ch = $('rangeChange');
@@ -127,6 +127,12 @@ function drawChart() {
   if (trend.length > 1) {
     svgEl('path',{d:trend.map((p,i)=>(i?'L':'M')+X(p.x).toFixed(1)+' '+Y(p.v).toFixed(1)).join(' '),fill:'none',stroke:'#ffe9a0','stroke-dasharray':'7 5','stroke-width':2},c);
     $('trendLegend').hidden = false;
+  }
+  if (S.range === 'all') {
+    // Straight historical endpoint-to-endpoint line. Never projected into the future.
+    svgEl('line',{x1:X(d0),y1:Y(series[0].v),x2:X(d1),y2:Y(series.at(-1).v),stroke:'#fff','stroke-width':2.4,'stroke-dasharray':'2 6','stroke-linecap':'round'},c);
+    $('trajectoryLegend').hidden = false;
+    c.setAttribute('aria-label',c.getAttribute('aria-label')+'; gold moving average and white straight historical trajectory from the first price to the latest price.');
   }
   svgEl('circle', { cx: X1, cy: Y(series.at(-1).v), r: 5.5, fill: '#fff', stroke: '#2a6a2a', 'stroke-width': 2 }, c);
   for (let k = 0; k <= 4; k++) {

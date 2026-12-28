@@ -63,7 +63,7 @@
 .reel-note{font-size:clamp(12px,2.5vw,15px);font-weight:700;color:var(--ink);min-height:2.6em;display:flex;align-items:center;justify-content:center}
 .reel-match-explain{margin:0 0 12px;text-align:center}
 
-#trendLegend[hidden]{display:none}
+#trendLegend[hidden],#trajectoryLegend[hidden]{display:none}
 
 .reel-chance-intro{margin:12px 0 0;text-align:center}
 .reels{margin-top:8px}
