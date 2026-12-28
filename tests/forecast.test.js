@@ -58,15 +58,27 @@ test('forecast refuses bad inputs and thin history instead of guessing', () => {
   assert.throws(() => forecast(pts, { amount: 100, horizonDays: 365, since: '2016-12-01' }), /Not enough/); // too few windows after 'since'
   assert.ok(MIN_SAMPLES > 0);
 });
-test('describe produces plain English with the real numbers', () => {
+test('describe gives one consistent, honest range for 1 month and 1 year', () => {
   const pts = series(Array.from({ length: 900 }, (_, i) => 100 + (i % 50)));
-  const f = forecast(pts, { amount: 100, horizonDays: 365, since: '2015-01-01' });
+  const f = forecast(pts, { amount: 100, horizonDays: 365, since: '2015-01-01', method: 'balanced' });
   const d = describe(f, formatGBP);
-  assert.match(d.headline, /8 out of 10 past/);
-  assert.match(d.headline, /£100\.00 ended up somewhere between/); assert.match(d.up, /of every 100/);
-  assert.equal(describe(forecast(pts, { amount: 100, horizonDays: 30, since: '2015-01-01' }), formatGBP).headline.includes('past months'), true);
-  assert.match(d.headline, /past 1-year stretches/); assert.match(d.caution, /about 2 completely separate 1-year stretches|completely separate/);
-  assert.equal(describe(forecast(pts, { amount: 100, horizonDays: 365, since: '2015-01-01' }), formatGBP).separate, Math.floor(f.spanDays / 365));
+  assert.match(d.headline, /^Our range for £100\.00 after 1 year: from £[\d.,]+ \(Rainy\) to £[\d.,]+ \(Sunny\), with about £[\d.,]+ in the middle\.$/);
+  assert.match(d.up, /^Raw history, before that adjustment: it finished higher in \d+ of every 100/);
+  assert.doesNotMatch(d.headline + d.middle + d.up, /chance|probab|8 out of 10 past/i); // never presented as odds
+  assert.match(describe(forecast(pts, { amount: 100, horizonDays: 30, since: '2015-01-01' }), formatGBP).headline, /after 1 month/);
+  assert.match(d.caution, /completely separate 1-year stretch/);
+  assert.equal(d.separate, Math.floor(f.spanDays / 365));
+});
+test('five years is history only: real dated stretches, no percentiles or odds', () => {
+  const pts = series(Array.from({ length: 2600 }, (_, i) => 100 + i * 0.5 + (i % 90)));
+  const f = forecast(pts, { amount: 100, horizonDays: 1825, since: '2015-01-01', method: 'balanced' });
+  assert.equal(f.model, 'history');
+  for (const k of ['p10', 'p50', 'p90']) { const s = f.stretches[k]; assert.ok(s.from < s.to && s.ratio > 0); assert.ok(Math.abs(f.end[k] / 100 - s.ratio) < 1e-9); }
+  assert.ok(f.stretches.p10.ratio <= f.stretches.p50.ratio && f.stretches.p50.ratio <= f.stretches.p90.ratio);
+  const d = describe(f, formatGBP);
+  assert.match(d.headline, /too little history to forecast 5 years/);
+  assert.match(d.middle, /What actually happened/); assert.match(d.up, /not odds/);
+  assert.doesNotMatch(d.headline + d.middle + d.up, /chance|probab|of every 100/i);
 });
 test('changeSince compares live price with the same day in the past', () => {
   const pts = series(Array.from({ length: 400 }, (_, i) => 100 + i));
@@ -123,7 +135,7 @@ test('futureFrames: starts at the amount, ends at the band, in order, dated from
   assert.throws(() => futureFrames(f.fan, 'p99', '2026-10-13'));
 });
 
-// ---------- v1.14.3 cash in, looking forward ----------
+// ---------- v1.15.0 cash in, looking forward ----------
 test('cashInForecast replays real past stretches with apples picked and re-dates them to start today', () => {
   const prices = Array.from({ length: 900 }, (_, i) => 100 * Math.exp(0.004 * i + 0.4 * Math.sin(i / 17)));
   const pts = series(prices), today = '2030-01-01';

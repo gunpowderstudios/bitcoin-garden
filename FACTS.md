@@ -15,7 +15,8 @@ Rule of thumb: always cite the source and the date a figure was published; never
 | buy-bitcoin.html | Provider fees and example (Coinbase minimum fee, Revolut rates, "checked" dates), FCA registration status of named providers | Each provider's published fee page; FCA Register |
 | buy-bitcoin.html | UK tax: CGT rates and £3,000 allowance from 6 April 2026, Cryptoasset Reporting Framework from 2026 (first reports 2027) | gov.uk (HMRC cryptoassets manual, CGT rates); Autumn/Spring budget changes |
 | all pages | Any country, law or regulator mentioned (UK FCA, El Salvador, bans, ETF/legal status) | Government or regulator pages; reputable news |
-| index.html / time-machine | Price data currently loads from the live feed; nothing hand-typed to refresh | Not a weekly fact check |
+| data/btc-gbp-daily.csv | Saved price copy is current (a week old is fine, more is stale) | Run `node scripts/update-data.mjs`; if it updated, record the new SHA-256 and last day in `data/README.md`, run `node tests/forecast-backtest.mjs --write-validation`, then `node --test tests/*.test.js` and commit with a version bump |
+| FORECAST-MODEL.md | The test table still describes the shipped model | Re-run `node tests/forecast-backtest.mjs`; if the table or the 1-year result changed materially, update the doc |
 
 ## After each review
 Add one line to the log below: date, what was checked, what changed (or "no change").

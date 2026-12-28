@@ -41,6 +41,21 @@ function sortedRatios(points, d, since) {
   return cache.get(key);
 }
 
+/** Real d-day stretches that actually happened, picked at the 10th / 50th / 90th percentile of their growth. Each pick is a dated window. */
+export function realStretches(points, d, since) {
+  const list = [];
+  for (let i = 0; i < points.length; i++) {
+    if (points[i].date < since) continue;
+    const j = i + d;
+    if (j >= points.length) break;
+    if (dayNumber(points[j].date) - dayNumber(points[i].date) !== d) continue;
+    list.push({ ratio: points[j].price / points[i].price, from: points[i].date, to: points[j].date });
+  }
+  list.sort((a, b) => a.ratio - b.ratio);
+  const at = p => list[Math.round((list.length - 1) * p / 100)];
+  return list.length ? { p10: at(10), p50: at(50), p90: at(90), count: list.length } : null;
+}
+
 export const FORECAST_PERCENTILES = Object.freeze([10, 25, 50, 75, 90]);
 const logPercentile = (sorted, p) => {
   const i = (sorted.length - 1) * p / 100, lo = Math.floor(i), hi = Math.ceil(i);
@@ -65,7 +80,7 @@ export function forecastQuantiles(full, recent = full, method = 'historical') {
 export function forecast(points, { amount = 100, horizonDays = 365, since = '2014-01-01', steps = 48, method = 'historical' } = {}) {
   if (!Number.isFinite(amount) || amount <= 0) throw new Error('Please enter an amount above £0.');
   if (!Number.isInteger(horizonDays) || horizonDays < 7 || horizonDays > 3650) throw new Error('Please choose a period between a week and ten years.');
-  const model = method === 'balanced' && horizonDays <= 365 ? 'balanced' : 'historical';
+  const model = method === 'balanced' && horizonDays <= HORIZONS.year ? 'balanced' : 'historical';
   const fan = [{ day: 0, p10: amount, p25: amount, p50: amount, p75: amount, p90: amount }];
   let final = null;
   const days = new Set();
@@ -92,23 +107,36 @@ export function forecast(points, { amount = 100, horizonDays = 365, since = '201
     }
   }
   const first = points.find(p => p.date >= since);
-  return { amount, horizonDays, since, model, fan, end: final, spanDays: first ? dayNumber(points.at(-1).date) - dayNumber(first.date) : 0 };
+  const stretches = model === 'historical' && horizonDays > HORIZONS.year ? realStretches(points, horizonDays, since) : null;
+  if (stretches) { // history-only: the end values ARE the real dated stretches, so the chart, the numbers and the reels agree
+    for (const k of ['p10', 'p50', 'p90']) { final[k] = fan.at(-1)[k] = amount * stretches[k].ratio; }
+  }
+  return { amount, horizonDays, since, model: stretches ? 'history' : model, stretches, fan, end: final, spanDays: first ? dayNumber(points.at(-1).date) - dayNumber(first.date) : 0 };
 }
 
-/** Plain-English summary of a forecast result. `fmt` formats pounds. */
+/** Plain-English summary of a forecast result. `fmt` formats pounds. Wording follows the model: tested range (1 month, 1 year) or history-only (5 years). */
 export function describe(f, fmt) {
   const e = f.end, H = f.horizonDays;
-  const unit = H === 30 ? 'months' : H % 365 === 0 ? (H / 365) + '-year stretches' : H + '-day stretches';
   const spanDays = f.spanDays ?? 0, separate = Math.floor(spanDays / H);
   const noun = H === 30 ? 'month' : H % 365 === 0 ? (H / 365) + '-year stretch' : H + '-day stretch';
-  return {
-    headline: 'In about ' + Math.round(e.rangeShares[1] * 100) + '% of past ' + unit + ', ' + fmt(f.amount) + ' ended up somewhere between ' + fmt(e.p10) + ' and ' + fmt(e.p90) + '.',
-    middle: (f.model === 'balanced' ? 'The balanced model’s middle estimate is ' : 'The historical median was ') + fmt(e.p50) + '.',
-    up: 'It finished higher in ' + Math.round(e.upShare * 100) + ' of every 100 periods and lower in ' + Math.round(e.lossShare * 100) + '.',
-    extremes: 'The very best past period ended at ' + fmt(e.best) + ' and the very worst at ' + fmt(e.worst) + '.',
-    caution: 'Careful: this uses every starting day, but neighbouring days overlap. There ' + (separate === 1 ? 'is' : 'are') + ' only about ' + separate + ' completely separate ' + (separate === 1 ? noun : noun + (noun.endsWith('stretch') ? 'es' : 's')) + ' in the history used' + (separate < 20 ? ', so for this period treat it as a very rough guide.' : '.'),
-    samples: e.samples, separate
-  };
+  const nouns = noun + (noun.endsWith('stretch') ? 'es' : 's');
+  const when = H === 30 ? '1 month' : H === 365 ? '1 year' : H % 365 === 0 ? (H / 365) + ' years' : H + ' days';
+  const caution = 'Careful: this uses every starting day, but neighbouring days overlap. There ' + (separate === 1 ? 'is' : 'are') + ' only about ' + separate + ' completely separate ' + (separate === 1 ? noun : nouns) + ' in the history used' + (separate < 20 ? ', so for this period treat it as a very rough guide.' : '.');
+  const common = { caution, samples: e.samples, separate };
+  if (f.model === 'history') {
+    const s = f.stretches, year = f.since.slice(0, 4);
+    return { ...common,
+      headline: 'Bitcoin has too little history to forecast ' + when + ' ahead honestly.',
+      middle: 'What actually happened: real ' + nouns + ' since ' + year + ' turned ' + fmt(f.amount) + ' into between ' + fmt(s.p10.ratio * f.amount) + ' (Rainy) and ' + fmt(s.p90.ratio * f.amount) + ' (Sunny), with ' + fmt(s.p50.ratio * f.amount) + ' in the middle.',
+      up: 'These are dated, real stretches from one run of Bitcoin’s history, not odds for the next ' + when + '. About ' + separate + ' separate ' + (separate === 1 ? noun + ' exists' : nouns + ' exist') + ', so they say very little about what comes next.',
+      extremes: 'The very best past period ended at ' + fmt(e.best) + ' and the very worst at ' + fmt(e.worst) + '.' };
+  }
+  const balanced = f.model === 'balanced';
+  return { ...common,
+    headline: 'Our range for ' + fmt(f.amount) + ' after ' + when + ': from ' + fmt(e.p10) + ' (Rainy) to ' + fmt(e.p90) + ' (Sunny), with about ' + fmt(e.p50) + ' in the middle.',
+    middle: balanced ? 'It starts from what past ' + nouns + ' did, blends in the last three years, and takes half of the past growth off, because Bitcoin’s boom years were unusually good.' : 'The historical median was ' + fmt(e.p50) + '.',
+    up: (balanced ? 'Raw history, before that adjustment: ' : '') + 'it finished higher in ' + Math.round(e.upShare * 100) + ' of every 100 periods and lower in ' + Math.round(e.lossShare * 100) + '.',
+    extremes: 'The very best past period ended at ' + fmt(e.best) + ' and the very worst at ' + fmt(e.worst) + '.' };
 }
 
 export const SINCE_CHOICES = Object.freeze({ all: '2014-01-01', y2017: '2017-01-01', y2020: '2020-01-01' });

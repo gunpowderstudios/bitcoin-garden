@@ -1,23 +1,57 @@
-# Homepage forecast model (v1.14.44)
+# Forecast model (v1.15.0)
 
-This is an educational simulator, not a calibrated forecast or an investment recommendation.
+This is an educational simulator, not a calibrated forecast or an investment recommendation. Where evidence is thin, the site says so and shows less, not more.
 
-## Model
-- Source: `https://raw.githubusercontent.com/typedcypher/historical-bitcoin-prices/main/data/daily_bitcoin_prices.csv` (GBP daily closes; evaluation snapshot through 2026-12-28).
-- Original: sort all completed historical H-day growth ratios since the selected year, take 10/25/50/75/90 percentiles. For the homepage only, at horizons of 30 or 365 days, the new balanced model combines full-history and recent-history quantiles in equal proportions in log-return space. Recent means the latest 1,095 eligible starting calendar days whose outcomes are already known. Each blended log quantile is shifted down by half of the blended median log return (if the median is negative, it is shifted upward toward zero instead); exponentiate and scale by the entered amount. This retains the log-space spread while shrinking assumed growth toward no change. The forecast fan uses the same method for each intermediate duration. If fewer than 150 recent observations are available, fall back to full-history quantiles for that component.
-- The five-year horizon and Time Machine continue to use the original historical percentiles. Too little history for a meaningful separate five-year holdout evaluation.
-- The three percentages beneath the reels are measured historical frequencies against the displayed lower and upper thresholds (below / inside / above), NOT predicted probabilities. The balanced model is not constrained to cover 80% of the original sample. Its middle estimate is not necessarily the original historical median.
-- A trailing 365-day arithmetic moving average is drawn on the 1Y and All historical price charts; it is not used as an extrapolated price target.
+## What the page shows
+| Horizon | What the reels show | Method |
+|---|---|---|
+| 1 month, 1 year | **Rainy / Middle / Sunny**: the low, middle and high values of a range for the amount planted | The "balanced" range (below) |
+| 5 years | The same three reels, but each is a **real, dated stretch of history** (for example "Jan 2018 to Jan 2023"), picked at the 10th / 50th / 90th place of the real five-year results | **History only, no forecast.** Only about one separate five-year stretch exists (about two since 2014), so no range can be tested |
 
-## Evaluation
-Run `node tests/forecast-backtest.mjs /path/to/daily_bitcoin_prices.csv` in the repository (Node 20+). The script filters the CSV to the dated snapshot, evaluates monthly-spaced forecast origins and uses only completed windows on each origin date. Development cases have an outcome before 2023-01-01; holdout cases have origin on or after 2023-01-01 and an observed outcome by the snapshot date. Cases straddling the cutoff are excluded. The chronological split has overlapping forecast horizons, especially for one-year predictions; it is not a set of independent tests. Historical best/worst results still refer to actual historical windows, not adjusted model forecasts.
+The reels no longer show a "% chance". The old percentages counted raw history against thresholds the model had already adjusted, so they could not be read as odds (for the 1-year, 2017 default they read roughly 7% / 73% / 20%, while the real test hit-rates were different).
 
-Candidate changes included zero/half drift, recent three/five-year histories, and blends. The selected blend with half drift gave the best development quantile score among these candidates on the default 2017 sample at both supported horizons, then improved the reserved holdout range scores. Evaluation metric: mean pinball loss across five log-return quantiles (lower is better); coverage alone rewards excessively wide ranges. It does not mean the model's midpoint became more accurate.
+## The balanced range (1 month, 1 year)
+- Source: the daily BTC/GBP file in `data/` (see `data/README.md`), checked against the live file.
+- Take every completed historical stretch of the chosen length that starts on or after the chosen year ("history since": 2014, 2017 default, 2020). Compute the 10/25/50/75/90th percentiles of log growth for **all** of them and for the **latest 1,095 starting days**; average the two sets of log percentiles; then shift all five down by **half of the blended median log growth** (towards "no change"), exponentiate, and scale by the amount.
+- The shift exists because the history contains Bitcoin's boom years. Half is a judgement, not a fitted constant: the sensitivity test showed 0.5 to 0.75 score about the same, so no sharper value is claimed.
+- Rainy ≈ 10th, Middle ≈ 50th, Sunny ≈ 90th. We **aim** for about 8 in 10 real outcomes between Rainy and Sunny. The page shows how often that happened in the test below.
+- Results box: the headline, middle and range are the adjusted model. "Higher in N of every 100" and "best/worst past period" are **raw history** and are labelled that way.
 
-Default 2017 history:
-| Horizon | Development original / balanced score | Holdout original / balanced score | Holdout inside original / balanced | Holdout middle mean absolute log error original / balanced |
-|---|---:|---:|---:|---:|
-| 30 days | .07096 / .06878 | .04259 / .04125 | 44/47 / 43/47 | .10462 / .10480 |
-| 365 days | .29773 / .25047 | .17398 / .16183 | 36/37 / 37/37 | .50894 / .53861 |
+## How it is tested (every year, not one holdout)
+`node tests/forecast-backtest.mjs` (offline; add `--write-validation` to regenerate `forecast-validation.js`, which feeds the sentence on the page).
+- Rolling monthly forecast dates across all available years. Each forecast uses **only prices up to that date**; it is then scored against what really happened.
+- Score: mean pinball (quantile) loss over five log-growth percentiles (lower is better; coverage alone would reward very wide ranges).
+- Uncertainty: 95% moving-block bootstrap interval on the loss difference against "balanced" (seeded). `*` marks an interval that excludes zero.
+- Windows overlap heavily: about 11, 8 and 5 separate years sit behind the 2014, 2017 and 2020 one-year lines. These are **not** independent tests.
 
-The balanced ranges had roughly 3% and 7% lower holdout quantile loss, respectively. The median estimate's holdout absolute log error was slightly worse at both default horizons. Over-coverage (all 37 one-year outcomes inside the range) is a warning that the interval was conservative in that particular market period, not proof of future reliability. Sensitivity tests for both alternative starting years and both supported horizons also showed lower holdout quantile loss. Do not use this small, overlapping retrospective result to claim calibration, predictability or future profit. Reevaluate on genuinely new data as it becomes available.
+Models compared: **historical** (the original percentile range), **balanced** (homepage), **volatility** (benchmark: zero growth, normal shape, scaled by the last 365 days' daily volatility) and **ensemble** (balanced and volatility averaged). Loss differences are "model minus balanced", so negative means better than balanced.
+
+| History since | Horizon | Forecast dates | Balanced: real results inside Rainy–Sunny | Balanced loss | historical − balanced | volatility − balanced | ensemble − balanced |
+|---|---|---:|---|---:|---|---|---|
+| 2014 | 1 month | 152 | 0.82 (124/152) | 0.0549 | +0.0001 [-0.0006, +0.0010] | +0.0002 [-0.0014, +0.0017] | -0.0002 [-0.0011, +0.0005] |
+| 2014 | 1 year | 129 | 0.74 (95/129) | 0.2878 | +0.0348 [-0.0010, +0.0748] | -0.0017 [-0.0558, +0.0436] | -0.0098 [-0.0343, +0.0113] |
+| 2017 | 1 month | 115 | 0.87 (100/115) | 0.0576 | +0.0018 [-0.0005, +0.0041] | -0.0003 [-0.0029, +0.0029] | -0.0006 [-0.0019, +0.0009] |
+| 2017 | 1 year | 93 | 0.91 (85/93) | 0.2059 | +0.0349 [-0.0093, +0.0872] | +0.0019 [-0.0383, +0.0396] | -0.0128 [-0.0292, +0.0041] |
+| 2020 | 1 month | 79 | 0.80 (63/79) | 0.0504 | +0.0009 [-0.0014, +0.0034] | -0.0014 [-0.0034, +0.0005] | -0.0009 [-0.0019, +0.0000] |
+| 2020 | 1 year | 56 | 0.84 (47/56) | 0.2488 | +0.0938 [+0.0088, +0.2024] * | -0.0794 [-0.2124, +0.0198] | -0.0643 [-0.1312, -0.0185] * |
+
+Reading it:
+- The balanced range scores better than the original historical range in all six rows, but the difference is clearly separate from zero (`*`) in only one (2020, one year, the thinnest sample). It is a consistent small edge, not a proven one.
+- Inside-range rate for the balanced range runs from about 74% to 91% against an aim of 80%: broadly honest, sometimes too wide, and clearly dependent on which years are in the sample.
+- A very simple volatility model scores about the same as the balanced range at both horizons, but at 1 year its own 80% range holds only 56–71% of results, so it is too narrow.
+- **Adoption rule (written before the run):** replace the homepage model only if the candidate is no worse in all six rows and its interval excludes zero in at least half of them. The ensemble was lower in all six but excluded zero in only one, so it was **not adopted**. The model was left unchanged rather than swapped on a result that is not provable. Revisit as data grows.
+
+## An earlier, narrower test
+v1.14.44 judged the model on one holdout (forecast dates from 2023, about 36–48 monthly dates, about 3 separate years, all in one rising market) after trying several variants. That holdout still said 100% of one-year outcomes fell inside the range and no outcome beat the 75th percentile. That is a sign the range was wide in that period, not proof of calibration. It is superseded by the rolling test above.
+
+## Data
+- `data/btc-gbp-daily.csv`: committed copy (source, licence, checksum and refresh steps in `data/README.md`). Tests check it is gap-free, ordered and matches its recorded checksum.
+- On every page load the live file is downloaded and compared with the saved copy (`checkHistory` in `price-data.js`). It is used only if it has enough rows, no future dates, no lost history, and past prices that agree with the saved copy (median within 2%, 99% of days within 10%). Otherwise the saved copy is used and the page says why. A good copy is cached in the browser for up to an hour.
+- Known limits: one third-party dataset built from a Kaggle price feed and converted to pounds with daily exchange rates (so GBP moves are inside the returns); 32 days of identical consecutive prices in 2012–2015 (outside the default history); pre-2014 prices are thin and excluded by every history choice.
+
+## What this cannot tell you
+- Bitcoin is one asset that survived and grew, observed after it became famous. Its past is not a random draw from "all possible futures".
+- Volatility has fallen a lot since the early years and may keep changing.
+- With about 9 separate years of one-year history, the 10th and 90th percentiles are close to the most extreme few results seen.
+- Fees, tax and costs are ignored.
+- Do not use this to claim calibration, predictability or future profit. Re-run `tests/forecast-backtest.mjs` as new data arrives.

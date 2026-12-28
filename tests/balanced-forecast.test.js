@@ -11,10 +11,10 @@ test('balanced model shrinks median log growth without reversing quantiles',()=>
 });
 
 const points=Array.from({length:2400},(_,i)=>({date:new Date(Date.UTC(2017,0,i+1)).toISOString().slice(0,10),price:100*Math.exp(i/1200+.4*Math.sin(i/80))}));
-test('homepage model is opt-in and falls back to original for five years',()=>{
+test('homepage model is opt-in and five years is history only (no balanced model)',()=>{
   const opts={since:'2017-01-01',amount:100,horizonDays:1825};
   const a=forecast(points,opts), b=forecast(points,{...opts,method:'balanced'});
-  assert.equal(b.model,'historical');
+  assert.equal(b.model,'history'); assert.equal(a.model,'history');
   assert.deepEqual(a.fan,b.fan);
   assert.deepEqual(a.end,b.end);
   const c=forecast(points,{...opts,horizonDays:365,method:'balanced'});

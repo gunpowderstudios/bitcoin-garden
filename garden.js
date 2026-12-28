@@ -1,10 +1,11 @@
-import {initCurrency,money,moneyShort,toGBP,currency,symbol} from './currency.js?v=1.14.39';
+import {initCurrency,money,moneyShort,toGBP,currency,symbol} from './currency.js?v=1.15.0';
 // The Bitcoin Garden — Today's Prices page controller. Simulation only; read-only public price data.
-import { VERSION, signedPct, addDays, dayNumber, describeData } from './time-machine-engine.js?v=1.14.47';
-import { loadHistory } from './price-data.js?v=1.14.40';
-import { fetchLive, fetchSeries } from './live-price.js?v=1.14.36';
-import { RANGES, RANGE_ORDER, historySeries, changeOver, trimToWindow, downsample, axisLabel, tooltipLabel, movingAverageSeries } from './price-ranges.js?v=1.14.44';
-import { forecast, describe, changeSince, SINCE_CHOICES } from './forecast-engine.js?v=1.14.44';
+import { VERSION, signedPct, addDays, dayNumber, describeData } from './time-machine-engine.js?v=1.15.0';
+import { VALIDATION } from './forecast-validation.js?v=1.15.0';
+import { loadHistory } from './price-data.js?v=1.15.0';
+import { fetchLive, fetchSeries } from './live-price.js?v=1.15.0';
+import { RANGES, RANGE_ORDER, historySeries, changeOver, trimToWindow, downsample, axisLabel, tooltipLabel, movingAverageSeries } from './price-ranges.js?v=1.15.0';
+import { forecast, describe, changeSince, SINCE_CHOICES } from './forecast-engine.js?v=1.15.0';
 
 const $ = id => document.getElementById(id);
 const currencyReady = initCurrency();
@@ -202,14 +203,23 @@ function animateForecastChange() {
   box.classList.add('forecast-updated');
 }
 // ---------------------------------------------------------------- predict (slot-machine reels)
-function paintReelChance(note, share, description) {
-  const pct = document.createElement('strong');
-  pct.className = 'reel-chance';
-  const rounded = Math.round(share * 100);
-  pct.textContent = (rounded === 0 && share > 0 ? '<1' : rounded === 100 && share < 1 ? '>99' : rounded) + '% chance';
-  const detail = document.createElement('span');
-  detail.textContent = description;
-  note.replaceChildren(pct, detail);
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+// Long amounts (for example £1,508.37) would be clipped inside a narrow reel, so past 8 characters we drop the pence.
+function fmtReel(n) {
+  const s = money0(n), m = s.match(/^(\D*)([\d,]+(?:\.\d+)?)(\D*)$/);
+  return m && s.length > 8 ? m[1] + Math.round(parseFloat(m[2].replace(/,/g, ''))).toLocaleString('en-GB') + m[3] : s;
+}
+const monYear = d => MON[Number(d.slice(5, 7)) - 1] + ' ' + d.slice(0, 4);
+const unitWord = h => h === 30 ? 'month' : h === 365 ? 'year' : h / 365 + '-year stretch';
+// What each reel shows. 1 month / 1 year: our tested range. 5 years: three real, dated stretches of history (not a forecast).
+function reelFacts(f) {
+  const e = f.end, amt = f.amount;
+  if (f.model === 'history') {
+    const s = f.stretches, picks = [s.p10, s.p50, s.p90];
+    return { vals: picks.map(x => x.ratio * amt), notes: picks.map(x => 'a real stretch: ' + monYear(x.from) + ' to ' + monYear(x.to)) };
+  }
+  const u = unitWord(f.horizonDays);
+  return { vals: [e.p10, e.p50, e.p90], notes: ['a rough ' + u + ': near the low end of past results', 'about the middle of past results', 'a lucky ' + u + ': near the high end of past results'] };
 }
 let spinning = false, spinToken = 0, spinAudio = null;
 const SOUND_KEY = 'bitcoin-garden-slots-sound';
@@ -218,7 +228,7 @@ function paintSoundBtn() { const b = $('soundBtn'); if (b) { const on = soundOn(
 function stopSpinSound() { if (spinAudio) { try { spinAudio.pause(); spinAudio.currentTime = 0; } catch {} } }
 function playSpinSound() {
   if (!soundOn()) return;
-  try { spinAudio = spinAudio || new Audio('./slots-spin.mp3?v=1.14.35'); spinAudio.currentTime = 0; spinAudio.volume = 0.7; const p = spinAudio.play(); if (p && p.catch) p.catch(() => {}); } catch {}
+  try { spinAudio = spinAudio || new Audio('./slots-spin.mp3?v=1.15.0'); spinAudio.currentTime = 0; spinAudio.volume = 0.7; const p = spinAudio.play(); if (p && p.catch) p.catch(() => {}); } catch {}
 }
 function resetReels() {
   spinToken++; spinning = false; stopSpinSound();
@@ -227,39 +237,45 @@ function resetReels() {
 }
 function predict() {
   if (spinning || !S.fc) return;
-  const f = S.fc, e = f.end, vals = [e.p10, e.p50, e.p90], my = ++spinToken;
+  const f = S.fc, facts = reelFacts(f), vals = facts.vals, my = ++spinToken;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const lo = Math.max(1, e.p10 * 0.5), hi = e.p90 * 1.3;
+  const lo = Math.max(1, vals[0] * 0.5), hi = vals[2] * 1.3;
   if (!reduce) playSpinSound();
   spinning = true; $('predictBtn').disabled = true; $('predictBtn').textContent = 'SPINNING…'; $('predictOut').textContent = '';
   const timers = [];
   const land = i => {
     clearInterval(timers[i]); const w = $('rw' + i);
-    w.textContent = money0(vals[i]); w.className = 'reel-win done'; paintReelChance($('rn' + i), e.rangeShares[i], ['of ending below this amount', 'of ending between ' + money0(vals[0]) + ' and ' + money0(vals[2]), 'of ending above this amount'][i]);
+    w.textContent = fmtReel(vals[i]); w.className = 'reel-win done'; w.toggleAttribute('data-long', w.textContent.length >= 6); $('rn' + i).textContent = facts.notes[i];
     if (i === 2) {
       spinning = false; $('predictBtn').disabled = false; $('predictBtn').textContent = 'PREDICT AGAIN';
-      $('predictOut').textContent = money0(f.amount) + ' planted today could be worth about ' + money0(vals[1]) + ' in the middle, from ' + money0(vals[0]) + ' on a rainy day to ' + money0(vals[2]) + ' on a sunny one. Based on historical data, not a promise.';
+      $('predictOut').textContent = f.model === 'history'
+        ? 'Real past stretches turned ' + money0(f.amount) + ' into ' + money0(vals[0]) + ' (Rainy), ' + money0(vals[1]) + ' (Middle) and ' + money0(vals[2]) + ' (Sunny). That is history, not a forecast.'
+        : money0(f.amount) + ' planted today: Rainy ' + money0(vals[0]) + ', Middle ' + money0(vals[1]) + ', Sunny ' + money0(vals[2]) + '. A range drawn from past results, not a promise.';
     }
   };
   for (let i = 0; i < 3; i++) {
     const w = $('rw' + i); w.className = 'reel-win spinning'; $('rn' + i).textContent = '';
-    if (!reduce) timers[i] = setInterval(() => { if (my === spinToken) w.textContent = money0(lo + Math.random() * (hi - lo)); }, 60);
+    if (!reduce) timers[i] = setInterval(() => { if (my === spinToken) { w.textContent = fmtReel(lo + Math.random() * (hi - lo)); w.toggleAttribute('data-long', w.textContent.length >= 6); } }, 60);
     setTimeout(() => { if (my === spinToken) land(i); }, reduce ? 0 : 2200 + i * 800);
   }
 }
 $('predictBtn').addEventListener('click', predict);
 $('soundBtn').addEventListener('click', () => { try { localStorage.setItem(SOUND_KEY, soundOn() ? 'off' : 'on'); } catch {} if (!soundOn()) stopSpinSound(); paintSoundBtn(); });
 paintSoundBtn();
-// Dated, reproducible comparison of monthly forecast origins; not a live accuracy guarantee.
-const BACKTEST_2026 = {"2014-01-01":{"30":[40,48,1],"365":[36,36,9]},"2017-01-01":{"30":[43,47,3],"365":[37,37,7]},"2020-01-01":{"30":[40,48,1],"365":[36,36,12]}};
+// How the range did when tested on the past (numbers come from forecast-validation.js, generated by tests/forecast-backtest.mjs).
 function renderReliability(f) {
-  const v = BACKTEST_2026[f.since]?.[f.horizonDays];
-  $('fReliability').textContent = f.model === 'balanced' && v
-    ? '2023–2026 backtest: '+v[0]+' of '+v[1]+' past forecast dates fell inside the range. Range error score '+v[2]+'% lower than the historical-only model. Dates can overlap; future accuracy is unknown.'
-    : 'Five-year outlook: historical range only. Too little independent history to validate an improved model.';
+  const v = VALIDATION[f.since]?.[f.horizonDays];
+  const note = $('reelMatch');
+  if (f.model === 'balanced' && v) {
+    const text = 'Tested on the past: in ' + v.covered + ' of ' + v.n + ' monthly forecast dates (' + Math.round(100 * v.covered / v.n) + '%) real results landed between Rainy and Sunny. We aim for about 8 in 10. These dates overlap, so they are really only about ' + v.years + ' separate years of evidence, and the future may behave differently.';
+    $('fReliability').textContent = text; note.textContent = text;
+  } else {
+    const text = 'Five years is too far ahead to test: there are only about ' + Math.floor(f.spanDays / f.horizonDays) + ' separate five-year stretch of Bitcoin history, so we show what really happened and make no forecast.';
+    $('fReliability').textContent = text; note.textContent = 'Real, dated stretches of history. They are not a forecast and they are not odds.';
+  }
   $('fModel').textContent = f.model === 'balanced'
-    ? 'Balanced forecast · blends full and recent history and tempers past growth'
-    : 'Historical forecast · five-year data is limited';
+    ? 'Tested range · blends all history with the last three years and tempers past growth'
+    : 'History only · too little data to forecast five years';
 }
 function renderForecast() {
   if (!S.points) return;
@@ -272,7 +288,7 @@ function renderForecast() {
     markForecastChanges($('fCaution'), d.caution);
     markForecastChanges($('fExtremes'), d.extremes + ' Based on ' + d.samples.toLocaleString('en-GB') + ' past planting days since ' + $('since').selectedOptions[0].textContent.split(' ')[0] + '.');
     drawFan(f); renderReliability(f); S.fc = f; resetReels();
-  } catch (e) { S.fc = null; resetReels(); $('fReliability').textContent = $('fModel').textContent = ''; $('fHeadline').textContent = e.message; $('fMiddle').textContent = $('fUp').textContent = $('fExtremes').textContent = $('fCaution').textContent = ''; $('fanChart').replaceChildren(); }
+  } catch (e) { S.fc = null; resetReels(); $('fReliability').textContent = $('fModel').textContent = $('reelMatch').textContent = ''; $('fHeadline').textContent = e.message; $('fMiddle').textContent = $('fUp').textContent = $('fExtremes').textContent = $('fCaution').textContent = ''; $('fanChart').replaceChildren(); }
 }
 for (const b of $('horizons').querySelectorAll('button')) b.onclick = () => { const changed = S.horizon !== Number(b.dataset.days); S.horizon = Number(b.dataset.days); $('horizons').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderForecast(); if (changed && S.points) animateForecastChange(); };
 let deb = 0; $('fAmount').addEventListener('input', () => { clearTimeout(deb); deb = setTimeout(renderForecast, 150); });

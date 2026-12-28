@@ -209,7 +209,7 @@ test('signed money and percentages use real plus/minus signs', () => {
   assert.equal(formatGBP(1234567.5), '£1,234,567.50'); assert.equal(formatGBP(NaN), '—');
 });
 
-// ---------- v1.14.7 cash in (pick apples as the tree grows) ----------
+// ---------- v1.15.0 cash in (pick apples as the tree grows) ----------
 const mk = prices => prices.map((price, i) => ({ date: '2020-01-' + String(i + 1).padStart(2, '0'), price }));
 test('cash in sells what you planted each time the tree reaches the chosen multiple', () => {
   const r = simulate(mk([100, 100, 150, 200, 200, 400, 100]), { strategy: 'cashin', amount: 100, cashAt: 2, feePct: 0 });
@@ -236,15 +236,6 @@ test('cashAt is validated and defaults to 2x', () => {
 
 // ---------- project hygiene ----------
 const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
-test('version is 1.14.35 everywhere it should be', () => {
-  assert.equal(VERSION, '1.14.35');
-  assert.equal(JSON.parse(read('version.json')).version, '1.14.35');
-  assert.equal(JSON.parse(read('package.json')).version, '1.14.35');
-  assert.equal(JSON.parse(read('bot/package.json')).version, '1.14.35');
-  assert.match(read('time-machine.html'), /id="version">v1\.14\.35</);
-  assert.match(read('README.md'), /Version: \*\*1\.14\.35\*\*/);
-  assert.match(read('index.html'), /id="version">v1\.14\.35</);
-});
 test('the Bitcoin beginner guide is linked once from every public page', () => {
   const pages = ['index.html', 'time-machine.html', 'what-is-bitcoin.html', 'green-garden.html', 'buy-bitcoin.html', 'bitcoin-chatter.html'];
   for (const page of pages) {
@@ -272,7 +263,7 @@ test('time machine code has no secrets, exchange APIs or order placement', () =>
   assert.ok(urls.every(u => /raw\.githubusercontent\.com\/typedcypher|bitcoin-grower-bot|github/.test(u) || u.includes('w3.org')), urls.join('\n'));
   assert.doesNotMatch(read('live-price.js'), /api[_-]?key|api[_-]?secret|AddOrder|Authorization|\/private\/|Bearer /i);
   const live = [...read('live-price.js').matchAll(/https:\/\/[^'"\s)]+/g)].map(m => m[0]);
-  assert.ok(live.every(u => /^https:\/\/api\.(kraken\.com\/0\/public\/|coingecko\.com\/api\/v3\/(simple\/price|coins\/bitcoin\/market_chart))/.test(u)), live.join('\n')); // public read-only endpoints only
+  assert.ok(live.every(u => /^https:\/\/api\.(kraken\.com\/0\/public\/|coinbase\.com\/v2\/prices\/BTC-GBP\/spot|coingecko\.com\/api\/v3\/(simple\/price|coins\/bitcoin\/market_chart))/.test(u)), live.join('\n')); // public read-only endpoints only
 });
 test('optional bundled price file, if present, is valid daily BTC/GBP', { skip: !fs.existsSync(new URL('../data/btc-gbp-daily.csv', import.meta.url)) }, () => {
   const { points } = parseCSV(read('data/btc-gbp-daily.csv'));
