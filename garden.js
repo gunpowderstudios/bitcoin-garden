@@ -1,10 +1,10 @@
 import {initCurrency,money,moneyShort,toGBP,currency,symbol} from './currency.js?v=1.14.39';
 // The Bitcoin Garden — Today's Prices page controller. Simulation only; read-only public price data.
-import { VERSION, signedPct, addDays, dayNumber, describeData } from './time-machine-engine.js?v=1.14.39';
-import { loadHistory } from './price-data.js?v=1.14.35';
+import { VERSION, signedPct, addDays, dayNumber, describeData } from './time-machine-engine.js?v=1.14.40';
+import { loadHistory } from './price-data.js?v=1.14.40';
 import { fetchLive, fetchSeries } from './live-price.js?v=1.14.36';
 import { RANGES, RANGE_ORDER, historySeries, changeOver, trimToWindow, downsample, axisLabel, tooltipLabel } from './price-ranges.js?v=1.14.35';
-import { forecast, describe, changeSince, SINCE_CHOICES } from './forecast-engine.js?v=1.14.35';
+import { forecast, describe, changeSince, SINCE_CHOICES } from './forecast-engine.js?v=1.14.40';
 
 const $ = id => document.getElementById(id);
 const currencyReady = initCurrency();
@@ -272,7 +272,8 @@ function useFallback() {
     $('fHeadline').textContent = 'Forecast unavailable.';
     await liveTask; startTimers(); return;
   }
-  renderPrice(); renderSeed(); drawYearChart(); renderForecast();
+  renderPrice(); renderSeed(); drawYearChart();
+  setTimeout(renderForecast, 0);
   await liveTask; startTimers();
 })();
 window.__garden = { S };
