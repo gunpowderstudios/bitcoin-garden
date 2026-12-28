@@ -224,7 +224,12 @@ code{background:#10261a;padding:1px 6px;border-radius:6px}
 @keyframes garden-rain{to{background-position:-22px 35px}}
 @media(max-width:640px){.garden-weather{top:9px;right:8px;transform:scale(.7);transform-origin:top right}}
 @media(prefers-reduced-motion:reduce){.garden-weather .weather-sun,.garden-weather .weather-cloud{transition:none}.weather-rain{animation:none}}
-/* Version badge: top right of every page header */
-header.garden-hero,header.learn-hero{position:relative}
-header .vtag{position:absolute;top:10px;right:12px;margin:0;z-index:1}
-header.garden-hero h1,header.learn-hero h1{padding-right:68px}
+/* Currency control and version footer */
+nav.currency-nav{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start}
+nav.currency-nav .nav-links{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+nav.currency-nav .currency-picker{justify-self:end}
+nav.currency-nav select{width:auto;min-width:104px;min-height:44px;padding:10px 14px;border:1px solid #54785b;border-radius:12px;color:#cceac0;background:transparent;font-size:14px;cursor:pointer}
+nav.currency-nav select option{background:var(--bg2);color:var(--ink)}
+.currency-note{margin:-10px 0 12px;text-align:right;color:var(--mute);font-size:12px;line-height:1.5}
+.sitefoot .footer-version{display:inline-block;margin-left:8px;color:#fff;font-size:13px;font-weight:400;white-space:nowrap}
+@media(max-width:640px){nav.currency-nav{display:flex;flex-direction:column;align-items:stretch}nav.currency-nav .currency-picker{align-self:flex-end;order:-1}}
