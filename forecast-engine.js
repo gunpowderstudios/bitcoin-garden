@@ -118,17 +118,17 @@ export function forecast(points, { amount = 100, horizonDays = 365, since = '201
 export function describe(f, fmt) {
   const e = f.end, H = f.horizonDays;
   const spanDays = f.spanDays ?? 0, separate = Math.floor(spanDays / H);
-  const noun = H === 30 ? 'month' : H % 365 === 0 ? (H / 365) + '-year stretch' : H + '-day stretch';
-  const nouns = noun + (noun.endsWith('stretch') ? 'es' : 's');
+  const noun = H === 30 ? 'month' : H % 365 === 0 ? (H / 365) + '-year period' : H + '-day period';
+  const nouns = noun + 's';
   const when = H === 30 ? '1 month' : H === 365 ? '1 year' : H % 365 === 0 ? (H / 365) + ' years' : H + ' days';
-  const caution = 'Careful: this uses every starting day, but neighbouring days overlap. There ' + (separate === 1 ? 'is' : 'are') + ' only about ' + separate + ' completely separate ' + (separate === 1 ? noun : nouns) + ' in the history used' + (separate < 20 ? ', so for this period treat it as a very rough guide.' : '.');
+  const caution = 'Many historical examples use some of the same dates. There ' + (separate === 1 ? 'is' : 'are') + ' only about ' + separate + ' completely separate ' + (separate === 1 ? noun : nouns) + ' in the history used' + (separate < 20 ? ', so for this period treat it as a very rough guide.' : '.');
   const common = { caution, samples: e.samples, separate };
   if (f.model === 'history') {
     const s = f.stretches, year = f.since.slice(0, 4);
     return { ...common,
       headline: 'Bitcoin has too little history to forecast ' + when + ' ahead honestly.',
-      middle: 'What actually happened: real ' + nouns + ' since ' + year + ' turned ' + fmt(f.amount) + ' into between ' + fmt(s.p10.ratio * f.amount) + ' (Rainy) and ' + fmt(s.p90.ratio * f.amount) + ' (Sunny), with ' + fmt(s.p50.ratio * f.amount) + ' in the middle.',
-      up: 'These are dated, real stretches from one run of Bitcoin’s history, not odds for the next ' + when + '. About ' + separate + ' separate ' + (separate === 1 ? noun + ' exists' : nouns + ' exist') + ', so they say very little about what comes next.',
+      middle: 'What actually happened: in past ' + nouns + ' since ' + year + ', ' + fmt(f.amount) + ' would have become between ' + fmt(s.p10.ratio * f.amount) + ' (Rainy) and ' + fmt(s.p90.ratio * f.amount) + ' (Sunny), with ' + fmt(s.p50.ratio * f.amount) + ' in the middle.',
+      up: 'These are actual past periods, not odds for the next ' + when + '. About ' + separate + ' separate ' + (separate === 1 ? noun + ' exists' : nouns + ' exist') + ', so they say very little about what comes next.',
       extremes: 'The very best past period ended at ' + fmt(e.best) + ' and the very worst at ' + fmt(e.worst) + '.' };
   }
   const balanced = f.model === 'balanced';

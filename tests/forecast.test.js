@@ -66,7 +66,7 @@ test('describe gives one consistent, honest range for 1 month and 1 year', () =>
   assert.match(d.up, /^Raw history, before that adjustment: it finished higher in \d+ of every 100/);
   assert.doesNotMatch(d.headline + d.middle + d.up, /chance|probab|8 out of 10 past/i); // never presented as odds
   assert.match(describe(forecast(pts, { amount: 100, horizonDays: 30, since: '2015-01-01' }), formatGBP).headline, /after 1 month/);
-  assert.match(d.caution, /completely separate 1-year stretch/);
+  assert.match(d.caution, /completely separate 1-year period/);
   assert.equal(d.separate, Math.floor(f.spanDays / 365));
 });
 test('five years is history only: real dated stretches, no percentiles or odds', () => {

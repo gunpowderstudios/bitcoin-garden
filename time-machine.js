@@ -3,12 +3,12 @@ import {initCurrency,money,moneyShort,toGBP,currency,symbol} from './currency.js
 import {
   VERSION, DEFAULTS, parseCSV, describeData, validateSettings, selectRange, simulate, plantFor, STAGES,
   addDays, addYears, dayNumber, signedPct
-} from './time-machine-engine.js?v=1.15.0';
+} from './time-machine-engine.js?v=1.15.1';
 import { createPlant } from './time-machine-plant.js?v=1.15.0-fruit-2';
 import { createSound } from './time-machine-sound.js?v=1.15.0';
 import { loadHistory } from './price-data.js?v=1.15.0';
 import { createRace } from './time-machine-race.js?v=1.15.0-fruit-2';
-import { forecast, describe as describeForecast, futureFrames, cashInForecast, SINCE_CHOICES } from './forecast-engine.js?v=1.15.0';
+import { forecast, describe as describeForecast, futureFrames, cashInForecast, SINCE_CHOICES } from './forecast-engine.js?v=1.15.1';
 
 const $ = id => document.getElementById(id);
 await initCurrency();
@@ -505,7 +505,7 @@ function updateModeText() {
   $('fwCashHint').textContent = 'Whenever the tree is worth ' + S.cashAt + '× what you planted, we prune ' + amt + ' of coins (sell ' + amt + ' of Bitcoin) into your pocket. The rest keeps growing.';
   $('fwGo').textContent = cash ? '✂️ Plant today & start pruning!' : '🚀 Launch into the future!';
   $('fwrace-heading').textContent = cash ? '✂️ Three possible futures, with pruning' : '🔭 Three possible futures';
-  $('fwRaceIntro').textContent = cash ? 'Each garden is a real stretch from the past, replayed forward from today with coins pruned along the way. They are examples of the range, not the only things that could happen.' : 'Each garden is one slice of what happened in the past, replayed forward from today. They are examples of the range, not the only things that could happen.';
+  $('fwRaceIntro').textContent = cash ? 'Each garden is an actual historical period, replayed forward from today with coins pruned along the way. They are examples of the range, not the only things that could happen.' : 'Each garden is one slice of what happened in the past, replayed forward from today. They are examples of the range, not the only things that could happen.';
 }
 function setMode(mode) {
   const back = mode === 'back', changed = mode !== S.mode;

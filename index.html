@@ -123,7 +123,7 @@
       </div>
     </div>
   </div>
-  <p class="hint reel-chance-intro">Three pictures drawn from past results (not odds):</p>
+  <p class="hint reel-chance-intro">Three examples based on historical prices:</p>
   <div class="reels" id="reels">
     <div class="reel low"><div class="reel-label">🌧️ Rainy day</div><div class="reel-win" id="rw0" aria-hidden="true">---</div><div class="reel-note" id="rn0"></div></div>
     <div class="reel mid"><div class="reel-label">⛅ Middle ground</div><div class="reel-win" id="rw1" aria-hidden="true">---</div><div class="reel-note" id="rn1"></div></div>
@@ -149,7 +149,7 @@
   </div>
   <details class="advanced">
     <summary>⚙️ How this is worked out (optional)</summary>
-    <p class="hint" id="fMethod">For one month and one year we look at every completed stretch of that length in the history you choose, blend it with the last three years, and take half of the past growth off (Bitcoin’s boom years were unusually good). Rainy and Sunny are aimed at the low and high ends of that picture, so that about 8 in 10 real results should land between them. We then test the method on the past, using only earlier prices each time, and show how it did. Five years is different: only about one separate five-year stretch exists, so we show three real, dated stretches and make no forecast. Neighbouring days overlap, so every result here is a rough guide, not a promise.</p>
+    <p class="hint" id="fMethod">For one month and one year, we compare past price changes with more recent ones and reduce the assumed growth. Rainy and Sunny show the lower and upper ends of our estimated range. We test that range using only prices that were known at each past date. For five years, there is not enough independent history to test a forecast, so we show three actual examples instead. Historical examples can use some of the same dates. None of these figures is a promise.</p>
     <div class="fields"><div><label for="since">Use history since</label>
       <select id="since"><option value="y2017" selected>2017 (default)</option><option value="y2020">2020</option><option value="all">2014 (longest history)</option></select>
       <p class="hint">Bitcoin’s earliest years had huge jumps that may never repeat, so older history can look rosier than it should.</p></div></div>
@@ -173,8 +173,8 @@
 <div class="warn">
   <b>Please read:</b> The Bitcoin Garden is a simulation and learning toy. It never touches real money, exchange accounts or API keys and cannot place trades. Nothing here is financial advice or an invitation to buy or sell anything. Bitcoin prices can fall as well as rise, and you could lose all the money you put in a real investment.
 </div>
-<footer class="sitefoot">The Bitcoin Garden © <a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener noreferrer">Gunpowder Studios</a> 2026 <span class="footer-version" id="version">v1.15.0</span></footer>
+<footer class="sitefoot">The Bitcoin Garden © <a href="https://www.gunpowderstudios.co.uk/apps/" target="_blank" rel="noopener noreferrer">Gunpowder Studios</a> 2026 <span class="footer-version" id="version">v1.15.1</span></footer>
 </main>
-<script type="module" src="./garden.js?v=1.15.0"></script>
+<script type="module" src="./garden.js?v=1.15.1"></script>
 </body>
 </html>
