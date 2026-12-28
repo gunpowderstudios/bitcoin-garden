@@ -64,3 +64,8 @@
 .reel-match-explain{margin:0 0 12px;text-align:center}
 
 #trendLegend[hidden]{display:none}
+
+.reel-chance-intro{margin:12px 0 0;text-align:center}
+.reels{margin-top:8px}
+.reel-note{flex-direction:column;gap:3px;min-height:5em;justify-content:flex-start;font-weight:400;overflow-wrap:anywhere}
+.reel-note .reel-chance{font-size:clamp(14px,2.8vw,19px);font-weight:800;color:var(--ink)}

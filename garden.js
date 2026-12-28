@@ -1,6 +1,6 @@
 import {initCurrency,money,moneyShort,toGBP,currency,symbol} from './currency.js?v=1.14.39';
 // The Bitcoin Garden — Today's Prices page controller. Simulation only; read-only public price data.
-import { VERSION, signedPct, addDays, dayNumber, describeData } from './time-machine-engine.js?v=1.14.44';
+import { VERSION, signedPct, addDays, dayNumber, describeData } from './time-machine-engine.js?v=1.14.45';
 import { loadHistory } from './price-data.js?v=1.14.40';
 import { fetchLive, fetchSeries } from './live-price.js?v=1.14.36';
 import { RANGES, RANGE_ORDER, historySeries, changeOver, trimToWindow, downsample, axisLabel, tooltipLabel, movingAverageSeries } from './price-ranges.js?v=1.14.44';
@@ -196,7 +196,15 @@ function animateForecastChange() {
   box.classList.add('forecast-updated');
 }
 // ---------------------------------------------------------------- predict (slot-machine reels)
-const REEL_RANGE_LABELS = ['ended below this', 'between Rainy & Sunny', 'ended above this'];
+function paintReelChance(note, share, description) {
+  const pct = document.createElement('strong');
+  pct.className = 'reel-chance';
+  const rounded = Math.round(share * 100);
+  pct.textContent = (rounded === 0 && share > 0 ? '<1' : rounded === 100 && share < 1 ? '>99' : rounded) + '% chance';
+  const detail = document.createElement('span');
+  detail.textContent = description;
+  note.replaceChildren(pct, detail);
+}
 let spinning = false, spinToken = 0, spinAudio = null;
 const SOUND_KEY = 'bitcoin-garden-slots-sound';
 const soundOn = () => { try { return localStorage.getItem(SOUND_KEY) !== 'off'; } catch { return true; } };
@@ -221,7 +229,7 @@ function predict() {
   const timers = [];
   const land = i => {
     clearInterval(timers[i]); const w = $('rw' + i);
-    w.textContent = money0(vals[i]); w.className = 'reel-win done'; $('rn' + i).textContent = Math.round(e.rangeShares[i] * 100) + '% ' + REEL_RANGE_LABELS[i];
+    w.textContent = money0(vals[i]); w.className = 'reel-win done'; paintReelChance($('rn' + i), e.rangeShares[i], ['of ending below this amount', 'of ending between ' + money0(vals[0]) + ' and ' + money0(vals[2]), 'of ending above this amount'][i]);
     if (i === 2) {
       spinning = false; $('predictBtn').disabled = false; $('predictBtn').textContent = 'PREDICT AGAIN';
       $('predictOut').textContent = money0(f.amount) + ' planted today could be worth about ' + money0(vals[1]) + ' in the middle, from ' + money0(vals[0]) + ' on a rainy day to ' + money0(vals[2]) + ' on a sunny one. Based on historical data, not a promise.';
