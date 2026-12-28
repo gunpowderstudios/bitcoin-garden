@@ -2,12 +2,12 @@ import {initCurrency,money,moneyShort,toGBP,currency,symbol} from './currency.js
 // The Bitcoin Garden — Today's Prices page controller. Simulation only; read-only public price data.
 import { VERSION, signedPct, addDays, dayNumber, describeData } from './time-machine-engine.js?v=1.14.35';
 import { loadHistory } from './price-data.js?v=1.14.35';
-import { fetchLive, fetchSeries } from './live-price.js?v=1.14.35';
+import { fetchLive, fetchSeries } from './live-price.js?v=1.14.36';
 import { RANGES, RANGE_ORDER, historySeries, changeOver, trimToWindow, downsample, axisLabel, tooltipLabel } from './price-ranges.js?v=1.14.35';
 import { forecast, describe, changeSince, SINCE_CHOICES } from './forecast-engine.js?v=1.14.35';
 
 const $ = id => document.getElementById(id);
-await initCurrency();
+const currencyReady = initCurrency();
 const formatGBP = money;
 const NS = 'http://www.w3.org/2000/svg';
 const svgEl = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
@@ -17,7 +17,7 @@ const money0 = n => formatGBP(n).replace(/\.00$/, '');
 const axis = n => symbol() + Math.round(n * (toGBP(1) ** -1)).toLocaleString('en-GB');
 
 $('version').textContent = 'v' + VERSION;
-const S = { points: null, live: null, price: null, horizon: 365, timer: 0, tick: 0, range: '1y', series: null, source: '', unavailable: {} };
+const S = { points: null, live: null, price: null, cached: null, horizon: 365, timer: 0, tick: 0, range: '1y', series: null, source: '', unavailable: {} };
 const shortCache = {};
 
 // ---------------------------------------------------------------- live price
@@ -33,19 +33,19 @@ function renderPrice() {
     const up = l.changePct > 0.05, down = l.changePct < -0.05;
     ch.className = 'chg ' + (up ? 'up' : down ? 'down' : '');
     ch.textContent = (up ? '▲ ' : down ? '▼ ' : '■ ') + signedPct(l.changePct) + ' ' + l.changeLabel;
-  } else { ch.className = 'chg'; ch.textContent = l ? '' : 'Last daily closing price'; }
+  } else { ch.className = 'chg'; ch.textContent = l ? 'Current spot price' : S.cached ? 'Last known price' : S.points ? 'Last daily closing price' : 'No price available right now'; }
   $('dot').className = 'dot ' + (l ? 'live' : 'stale');
-  $('liveSource').textContent = l ? 'Live price: read-only public ticker from ' + l.source + ', refreshed about every 30 seconds while this page is open.' : 'Live price: not available right now, so the newest daily closing price is shown instead.';
+  $('liveSource').textContent = l ? 'Live price: read-only public ticker from ' + l.source + ', refreshed about every 30 seconds while this page is open.' : 'Live price: unavailable. Any displayed fallback is dated and is not a live quote.';
   renderUpdated();
 }
 function renderUpdated() {
-  if (!S.live) { $('updated').textContent = S.points ? 'Showing the daily close for ' + fmtDate(S.points.at(-1).date) : 'Connecting…'; return; }
+  if (!S.live) { $('updated').textContent = S.cached ? 'Last known price · ' + new Date(S.cached.at).toLocaleString('en-GB') : S.points ? 'Showing the daily close for ' + fmtDate(S.points.at(-1).date) : 'Live price unavailable'; return; }
   const s = Math.max(0, Math.round((Date.now() - S.live.at) / 1000));
   $('updated').textContent = 'Live from ' + S.live.source + ' · updated ' + (s < 5 ? 'just now' : s < 90 ? s + ' seconds ago' : Math.round(s / 60) + ' minutes ago');
 }
 async function refreshLive() {
-  try { S.live = await fetchLive(); S.price = S.live.price; }
-  catch { if (S.live && Date.now() - S.live.at > 5 * 60000) S.live = null; if (!S.live) S.price = S.points?.at(-1).price ?? S.price; }
+  try { S.live = await fetchLive(); S.price = S.live.price; S.cached = null; try { localStorage.setItem('garden-last-price', JSON.stringify(S.live)); } catch {} }
+  catch { S.live = null; useFallback(); }
   renderPrice(); renderSeed(); drawYearChart();
 }
 function startTimers() {
@@ -53,7 +53,7 @@ function startTimers() {
   S.timer = setInterval(refreshLive, 30000); S.tick = setInterval(renderUpdated, 1000);
 }
 function stopTimers() { clearInterval(S.timer); clearInterval(S.tick); }
-document.addEventListener('visibilitychange', () => { if (document.hidden) stopTimers(); else if (S.points) { refreshLive(); startTimers(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopTimers(); else { refreshLive(); startTimers(); } });
 
 // ---------------------------------------------------------------- the seed planted a year ago
 function renderSeed() {
@@ -96,7 +96,7 @@ async function drawYearChart() {
   if (tok !== rangeToken) return;
   delete S.unavailable[key];
   let series = res.series.slice();
-  if (Number.isFinite(S.price) && series.length && Date.now() > series.at(-1).x) series.push({ x: Date.now(), v: S.price });
+  if (S.live && Number.isFinite(S.price) && series.length && S.live.at > series.at(-1).x) series.push({ x: S.live.at, v: S.price });
   S.series = downsample(series, 400); S.source = res.source; drawChart();
 }
 function drawChart() {
@@ -248,10 +248,21 @@ let deb = 0; $('fAmount').addEventListener('input', () => { clearTimeout(deb); d
 $('since').onchange = renderForecast;
 
 // ---------------------------------------------------------------- go
+function useFallback() {
+  if (S.live) return;
+  let saved; try { saved = JSON.parse(localStorage.getItem('garden-last-price')); } catch {}
+  const daily = S.points?.at(-1);
+  if (saved && Number.isFinite(saved.price) && saved.price > 0 && Number.isFinite(saved.at) && saved.at <= Date.now() && (!daily || saved.at >= Date.parse(daily.date))) { S.cached = saved; S.price = saved.price; }
+  else { S.cached = null; S.price = daily?.price ?? null; }
+}
 (async function init() {
+  useFallback();
+  renderPrice();
+  const liveTask = refreshLive();
+  currencyReady.then(() => { renderPrice(); renderSeed(); if (S.points) { drawYearChart(); renderForecast(); } }).catch(() => {});
   try {
     const { points, rejected, note } = await loadHistory();
-    S.points = points; S.price = points.at(-1).price;
+    S.points = points; useFallback();
     const info = describeData(points);
     $('source').textContent = note + (rejected ? ' (' + rejected + ' unreadable rows were skipped.)' : '');
     $('coverage').textContent = info.count.toLocaleString('en-GB') + ' daily prices from ' + fmtDate(info.first) + ' to ' + fmtDate(info.last) + (info.gaps.length ? ' · ' + info.gaps.length + ' gaps in the data.' : ' · no gaps.');
@@ -259,10 +270,9 @@ $('since').onchange = renderForecast;
     $('source').textContent = 'We couldn’t load Bitcoin’s price history (' + e.message + '). Please reload. We never make up prices.';
     $('error').textContent = 'Price history is unavailable right now, so the forecast can’t be drawn.'; $('error').hidden = false;
     $('fHeadline').textContent = 'Forecast unavailable.';
-    try { S.live = await fetchLive(); S.price = S.live.price; renderPrice(); } catch { $('change').textContent = 'No price available right now.'; }
-    return;
+    await liveTask; startTimers(); return;
   }
   renderPrice(); renderSeed(); drawYearChart(); renderForecast();
-  await refreshLive(); startTimers();
+  await liveTask; startTimers();
 })();
 window.__garden = { S };
